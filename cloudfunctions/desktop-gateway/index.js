@@ -18,6 +18,7 @@ const allowed = new Set([
   'mutate',
   'runDue',
   'groupDetails',
+  'groupSetRole',
   'groupCreate',
   'groupJoin',
   'groupInvite',

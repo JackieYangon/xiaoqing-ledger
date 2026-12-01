@@ -101,6 +101,9 @@ function member(book, owner) {
   if (!book || book.type !== 'group' || !book.members?.includes(owner))
     reject('你不是该群组成员，请切换账本', 'FORBIDDEN')
 }
+function isAdmin(book, owner) {
+  return book?.members?.includes(owner) && (book.creator === owner || book.admins?.includes(owner))
+}
 function createFeatures(db, services = {}) {
   const books = db.collection('xq_books'),
     requests = db.collection('xq_requests')
@@ -140,7 +143,7 @@ function createFeatures(db, services = {}) {
     for (const groupId of p.groups || []) {
       const g = await get(books.doc(groupId))
       if (g?.members?.includes(owner))
-        groups.push({ id: groupId, name: g.name, creator: g.creator, size: g.members.length })
+        groups.push({ id: groupId, name: g.name, creator: g.creator, size: g.members.length, role: isAdmin(g, owner) ? 'admin' : 'member' })
     }
     return {
       profile: await publicProfile(owner),
@@ -209,6 +212,7 @@ function createFeatures(db, services = {}) {
             name: args.name.trim(),
             creator: owner,
             members: [owner],
+            admins: [owner],
             createdAt: new Date().toISOString(),
           },
         })
@@ -259,11 +263,30 @@ function createFeatures(db, services = {}) {
       })
       return result.result || result
     }
+    if (event.action === 'groupSetRole') {
+      if (!['admin', 'member'].includes(args.role)) reject('身份无效')
+      await db.runTransaction(async (tx) => {
+        const ref = tx.collection('xq_books').doc(args.groupId), g = await get(ref)
+        member(g, owner)
+        if (!isAdmin(g, owner)) reject('只有管理员可以调整成员身份', 'FORBIDDEN')
+        member(g, args.memberId)
+        if (args.memberId === owner) reject('只能调整其他成员的身份')
+        if (args.memberId === g.creator) reject('创建者保留管理员身份')
+        const admins = new Set((g.admins || []).filter((id) => g.members.includes(id)))
+        admins.add(g.creator)
+        if (args.role === 'admin') admins.add(args.memberId)
+        else admins.delete(args.memberId)
+        g.admins = [...admins]
+        g.revision++
+        await ref.set({ data: g })
+      })
+      return {}
+    }
     if (event.action === 'groupDetails') {
       const g = await get(books.doc(args.groupId))
       member(g, owner)
       const members = await Promise.all(g.members.map(publicProfile))
-      return { name: g.name, creator: g.creator, members }
+      return { name: g.name, creator: g.creator, members: members.map((m) => ({ ...m, role: isAdmin(g, m.id) ? 'admin' : 'member' })) }
     }
     if (event.action === 'groupDelete') {
       await db.runTransaction(async (tx) => {
@@ -288,6 +311,7 @@ function createFeatures(db, services = {}) {
         member(g, owner)
         if (g.creator === owner) reject('群主不能退出自己创建的群组')
         g.members = g.members.filter((v) => v !== owner)
+        g.admins = (g.admins || []).filter((v) => v !== owner)
         g.revision++
         p.groups = p.groups.filter((v) => v !== args.groupId)
         await b.doc(args.groupId).set({ data: g })
@@ -386,6 +410,7 @@ function createFeatures(db, services = {}) {
 }
 module.exports = {
   createFeatures,
+  isAdmin,
   profileDefault,
   profileId,
   member,

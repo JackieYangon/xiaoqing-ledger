@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SessionNotice from '@/components/SessionNotice.vue'
 import { ensureSession } from '@/services/auth'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { onLoad, onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { useProtectedPage, currentUser } from '@/services/auth'
 import {
@@ -21,6 +21,7 @@ const name = ref(''),
   busy = ref(false),
   members = ref<any[]>([])
 const selected = computed(() => groups.value.find((g) => g.id === currentBookId.value))
+watch(currentBookId, () => { members.value = []; invite.value = '' })
 const requestId = ref(
   'group_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2),
 )
@@ -87,6 +88,16 @@ async function showMembers() {
   await run(async () => {
     const r = await workspaceAction('groupDetails', { groupId: currentBookId.value })
     members.value = r.members
+    await refreshWorkspace()
+  })
+}
+async function setRole(m: any) {
+  await run(async () => {
+    const groupId = currentBookId.value
+    await workspaceAction('groupSetRole', { groupId, memberId: m.id, role: m.role === 'admin' ? 'member' : 'admin' })
+    const r = await workspaceAction('groupDetails', { groupId })
+    members.value = r.members
+    await refreshWorkspace()
   })
 }
 async function removeEmpty() {
@@ -146,7 +157,8 @@ async function leave() {
       <button class="secondary book" @tap="showMembers">查看成员</button>
       <view v-for="m in members" :key="m.id" class="member">
         <image :src="m.avatar || '/static/avatar.png'" mode="aspectFill" />
-        <text>{{ m.name }}{{ m.id === selected.creator ? ' · 群主' : '' }}</text>
+        <text>{{ m.name }} · {{ m.role === 'admin' ? '管理员' : '成员' }}{{ m.id === selected.creator ? '（创建者）' : '' }}</text>
+        <button v-if="(selected.role === 'admin' || selected.creator === currentUser?.accountId) && m.id !== selected.creator && m.id !== currentUser?.accountId" class="text-btn" :disabled="busy" @tap="setRole(m)">{{ m.role === 'admin' ? '设为成员' : '设为管理员' }}</button>
       </view>
       <template v-if="selected.creator === currentUser?.accountId">
         <button class="secondary book" :disabled="busy" @tap="makeInvite">
@@ -204,6 +216,7 @@ async function leave() {
   display: flex;
   align-items: center;
   gap: 18rpx;
+  flex-wrap: wrap;
   margin-top: 20rpx;
   font-size: 26rpx;
 }

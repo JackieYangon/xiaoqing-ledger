@@ -39,7 +39,7 @@ export const localRepository = createRepository({
 export const schedulerStatus = ref<{ lastRun: string; healthy: boolean } | null>(null)
 export const currentBookId = ref('')
 export const currentBookName = ref(guestMode.value ? '示例账本' : '个人账本')
-export const groups = ref<Array<{ id: string; name: string; creator: string; size: number }>>([])
+export const groups = ref<Array<{ id: string; name: string; creator: string; size: number; role?: 'admin' | 'member' }>>([])
 export const rules = ref<any[]>([])
 export const isGroup = computed(() => !!currentBookId.value)
 export const canManageBook = computed(

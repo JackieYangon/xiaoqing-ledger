@@ -1,4 +1,4 @@
-const { createFeatures, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
+const { createFeatures, isAdmin, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
 const crypto = require('node:crypto')
 const {
   emptyState,
@@ -128,6 +128,7 @@ function createHandler(db, services = {}, desktopOwner = null) {
           'groupJoin',
           'groupLeave',
           'groupDetails',
+          'groupSetRole',
           'groupDelete',
         ].includes(action)
       ) {
@@ -279,6 +280,7 @@ function createHandler(db, services = {}, desktopOwner = null) {
               scope !== owner &&
               previous &&
               previous.author?.id !== owner &&
+              !isAdmin(book, owner) &&
               !(previous.automatic && linkedRule && !args.id)
             )
               fail('FORBIDDEN', '只能修改自己记录的账单')
@@ -294,7 +296,7 @@ function createHandler(db, services = {}, desktopOwner = null) {
               category: args.draft.category,
               date: args.draft.date,
               note: args.draft.note,
-              author: by,
+              author: previous && args.id ? previous.author : by,
               ...(linkedRule
                 ? { ruleId: args.ruleId, period: linkedPeriod, automatic: false }
                 : {}),

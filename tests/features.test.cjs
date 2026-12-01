@@ -135,9 +135,46 @@ const { emptyState, normalizeState } = require('../cloudfunctions/ledger/core.cj
     (await mutate(A, 'remove', { id: bBill.result.id, version: 1 }, g.groupId)).code,
     'FORBIDDEN',
   )
+  const aid = users.get(A).accountId, bid = users.get(B).accountId, cid = users.get(C).accountId
+  const role = (ctx, memberId, value) => call(ctx, 'groupSetRole', { groupId: g.groupId, memberId, role: value })
+  const editBill = (ctx, bill) => mutate(ctx, 'save', { id: bill.id, expectedVersion: bill.version, draft: { ...draft, cents: 2300 } }, g.groupId)
+  // Legacy groups without role metadata still recognize their creator.
+  const ref = db.collection('xq_books').doc(g.groupId)
+  const legacy = (await ref.get()).data
+  delete legacy._id
+  delete legacy.admins
+  await ref.set({ data: legacy })
+  assert.equal((await call(A, 'workspace')).groups[0].role, 'admin')
+  const edited = await editBill(A, bBill.result)
+  assert.equal(edited.ok, true)
+  assert.deepEqual(edited.result.author, bBill.result.author)
+  const aBill = await mutate(A, 'save', { draft }, g.groupId)
+  assert.equal((await editBill(B, aBill.result)).code, 'FORBIDDEN')
+  assert.equal((await role(B, bid, 'admin')).code, 'FORBIDDEN')
+  assert.equal((await role(C, bid, 'admin')).code, 'FORBIDDEN')
+  assert.equal((await role(A, cid, 'admin')).code, 'FORBIDDEN')
+  assert.equal((await role(A, bid, 'invalid')).code, 'VALIDATION')
+  assert.equal((await role(A, bid, 'admin')).ok, true)
+  assert.equal((await call(B, 'workspace')).groups[0].role, 'admin')
+  assert.equal((await role(B, aid, 'member')).code, 'VALIDATION')
+  assert.equal((await call(C, 'groupJoin', { code: invite.code })).ok, true)
+  assert.equal((await role(B, cid, 'admin')).ok, true)
+  assert.equal((await role(B, cid, 'member')).ok, true)
+  assert.equal((await call(C, 'groupLeave', { groupId: g.groupId })).ok, true)
+
+  const adminEdit = await editBill(B, aBill.result)
+  assert.equal(adminEdit.ok, true)
+  assert.equal(adminEdit.result.author.id, aid)
+  assert.equal((await role(A, bid, 'member')).ok, true)
+  assert.equal((await editBill(B, adminEdit.result)).code, 'FORBIDDEN')
+  assert.equal((await mutate(A, 'remove', { id: aBill.result.id, version: adminEdit.result.version }, g.groupId)).ok, true)
+  assert.equal((await role(A, bid, 'admin')).ok, true)
   assert.equal((await read(C, g.groupId)).code, 'FORBIDDEN')
   assert.equal((await call(B, 'groupLeave', { groupId: g.groupId })).ok, true)
   assert.equal((await read(B, g.groupId)).code, 'FORBIDDEN')
+  assert.equal((await call(B, 'groupJoin', { code: invite.code })).ok, true)
+  assert.equal((await call(B, 'workspace')).groups[0].role, 'member')
+  assert.equal((await call(B, 'groupLeave', { groupId: g.groupId })).ok, true)
   assert.equal((await entries(A, g.groupId)).length, 1)
   assert.equal((await call(A, 'groupDelete', { groupId: g.groupId })).code, 'VALIDATION')
   const emptyGroup = await call(A, 'groupCreate', {

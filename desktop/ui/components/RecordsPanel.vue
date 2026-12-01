@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { calendar, categoryOptions, money, monthDays, summarize, today, toCsv, validMonth } from '../../../src/core/ledger.ts'
 import { filterEntries } from '../../../src/core/insights.ts'
-const props = defineProps({ state: Object, bookName: String, month: String, busy: Boolean, account: String, initialFilter: Object })
+const props = defineProps({ state: Object, bookName: String, month: String, busy: Boolean, account: String, admin: Boolean, initialFilter: Object })
 const emit = defineEmits(['update:month', 'open-entry', 'copy-entry', 'remove-entry'])
 const scope = ref('month'), kind = ref('all'), category = ref(''), query = ref(''),
   startDate = ref(''), endDate = ref(''), minAmount = ref(''), maxAmount = ref(''),
@@ -101,6 +101,7 @@ function exportCsv() {
       <div class="actions wrap">
         <b class="record-amount" :class="entry.kind">{{ entry.kind === 'expense' ? '−' : '+' }} ¥ {{ money(entry.cents) }}</b>
         <button :disabled="busy" @click="emit('copy-entry', entry)">再记一笔</button>
+        <button v-if="admin && entry.author && entry.author.id !== account" :disabled="busy" @click="emit('open-entry', entry)">编辑</button>
         <template v-if="!entry.author || entry.author.id === account">
           <button :disabled="busy" @click="emit('open-entry', entry)">编辑</button><button :disabled="busy" @click="emit('remove-entry', entry)">删除</button>
         </template>

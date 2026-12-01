@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed, onUnmounted, watch } from 'vue'
 import RecordsPanel from './components/RecordsPanel.vue'
 import BudgetPanel from './components/BudgetPanel.vue'
 import StatsPanel from './components/StatsPanel.vue'
@@ -411,6 +411,27 @@ function deleteRule(r) {
   if (!window.confirm('删除定期项目？已生成的账单会保留。')) return
   execute(() => mutate('deleteRule', { ruleId: r.id }))
 }
+const groupMembers = ref([])
+const memberGroup = ref('')
+watch([book, account], () => { groupMembers.value = []; memberGroup.value = '' })
+function showGroupMembers() {
+  execute(async () => {
+    const id = book.value
+    const r = await call({ action: 'groupDetails', args: { groupId: id } })
+    groupMembers.value = r.members
+    memberGroup.value = id
+    await refreshWorkspace()
+  })
+}
+function setMemberRole(m) {
+  execute(async () => {
+    const groupId = book.value
+    await call({ action: 'groupSetRole', args: { groupId, memberId: m.id, role: m.role === 'admin' ? 'member' : 'admin' } })
+    const r = await call({ action: 'groupDetails', args: { groupId } })
+    groupMembers.value = r.members
+    await refreshWorkspace()
+  })
+}
 function createGroup() {
   execute(async () => {
     const key = 'xiaoqing.desktop.group.pending.' + gatewayScope + '.' + account.value
@@ -568,7 +589,7 @@ onUnmounted(() => clearInterval(timer))
         </section>
       </template>
       <template v-else-if="page === 'entries'">
-        <RecordsPanel :key="book" :state="snapshot" :book-name="bookName" v-model:month="month" :busy="busy" :account="account" :initial-filter="recordFilter" @open-entry="openEntry" @copy-entry="copyEntry" @remove-entry="removeEntry" />
+        <RecordsPanel :key="book" :state="snapshot" :book-name="bookName" v-model:month="month" :busy="busy" :account="account" :admin="groups.find(g => g.id === book)?.role === 'admin'" :initial-filter="recordFilter" @open-entry="openEntry" @copy-entry="copyEntry" @remove-entry="removeEntry" />
       </template>
       <template v-else-if="page === 'stats'">
         <StatsPanel :key="book" :entries="snapshot.entries" :book-name="bookName" v-model:month="month" @drill="drillRecords" />
@@ -747,6 +768,13 @@ onUnmounted(() => clearInterval(timer))
             <input v-model="joinCode" maxlength="16" placeholder="输入 16 位邀请码" />
             <button @click="joinGroup">加入群组</button>
           </div>
+          <button v-if="book" :disabled="busy" @click="showGroupMembers">查看成员</button>
+          <template v-if="book && memberGroup === book">
+            <div v-for="m in groupMembers" :key="m.id" class="line">
+              <span>{{ m.name }} · {{ m.role === 'admin' ? '管理员' : '成员' }}</span>
+              <button v-if="groups.find(g => g.id === book)?.role === 'admin' && m.id !== account && m.id !== groups.find(g => g.id === book)?.creator" :disabled="busy" @click="setMemberRole(m)">{{ m.role === 'admin' ? '设为成员' : '设为管理员' }}</button>
+            </div>
+          </template>
           <div v-if="book && canManage" class="inline">
             <button @click="getInvite">生成邀请码</button>
             <b v-if="invite">{{ invite }}</b>
