@@ -125,3 +125,5 @@
 - **尚未完成**：xq_users/xq_orders创建及权限/索引核验、三个函数部署、支付商品与密钥/通知配置、回调地址及真机业务验证。购买仍关闭；未上传小程序，部署标识和密钥不记录。
 
 - **后续核验，2026-12-05**：用户回复已部署；远端payment-notify已Active（Nodejs20.19），但下载仅index.js，不包含createNotifyHandler或notify.js，不能视为支付代码已部署。尝试更新既有函数仍报ResourceNotFound.Namespace。已准备被忽略的work/cloud-deploy/payment-notify.zip，根目录包含7个源码/配置文件，需控制台安装package.json依赖；新集合及权限状态仍待用户明确。
+
+- **上传后实际核验，2026-12-05**：用户完成payment-notify代码上传后，重新下载三个函数到独立work/cloud-audit目录。payment-notify的index.js、users.js、membership.js、payment.js、notify.js、package.json均与本地SHA256一致，替代此前仅有初始index.js的状态。ledger和desktop-gateway仍缺users.js、membership.js、payment.js，index.js及handler.js与本地不一致，尚未更新会员版本。用户确认两个集合已创建，但权限与索引尚未独立验证。支付商品、服务端参数及通知接入仍未完成；代码一致不等于支付联调通过。
