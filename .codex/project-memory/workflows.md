@@ -120,3 +120,7 @@ pnpm build:desktop-gateway
 - 支付密钥只在服务端环境设置。执行build:cloud、build:desktop-gateway、build:payment-notify后部署三函数；只支付通知函数使用安全模式JSON HTTP推送，ledger保持非匿名。更新ledgerRecurring触发器并建立订单索引。
 - 独立支付通知不订阅可选iOS退款问询，接收最终退款结果。完整变量、事件与上线步骤见docs/membership.md及英文译本。
 - 新增users、membership、membership-client测试。构建通知副本必须先于测试身份设置，防止合成测试AppID污染真实本地配置；所有真实值和生成副本继续忽略。
+
+## 已移除组件仍被开发者工具编译（2026-12-05）
+
+若构建产物已不再引用组件，但开发者工具仍报对应旧WXML路径ENOENT，先核对生成目录中的usingComponents及文件是否齐全。2026-12-05移除广告挂载后出现LedgerAd.wxml旧路径报错；本地生成包没有LedgerAd引用，100项组件文件检查均存在。调用已安装微信开发者工具CLI的 `reset-fileutils --project <当前仓库根目录>` 成功刷新项目文件索引，再重新编译。该操作不等于清除应用数据，禁止为此清除登录、账单或待确认记录。命令成功不代表模拟器已恢复，需单独核验编译结果。
