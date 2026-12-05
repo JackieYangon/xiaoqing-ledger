@@ -123,3 +123,5 @@
 - **实际观察**：开发者工具已登录，配置环境能查询，ledger显示Active、Nodejs16.13；函数列表包含既有ledger和desktop-gateway，尚无payment-notify。两次尝试部署payment-notify均返回ResourceNotFound.Namespace，未将CLI退出码0误判为部署成功。用户确认控制台能打开且可新建函数，但尚未观察到远端新函数。
 - **准备与验证**：已重新生成ledger、desktop-gateway、payment-notify部署代码，membership测试通过。桌面与浏览器自动化因runner pipe-in连接超时不可用。未覆盖既有业务函数，以免在新集合尚未核验时影响现有账号访问。
 - **尚未完成**：xq_users/xq_orders创建及权限/索引核验、三个函数部署、支付商品与密钥/通知配置、回调地址及真机业务验证。购买仍关闭；未上传小程序，部署标识和密钥不记录。
+
+- **后续核验，2026-12-05**：用户回复已部署；远端payment-notify已Active（Nodejs20.19），但下载仅index.js，不包含createNotifyHandler或notify.js，不能视为支付代码已部署。尝试更新既有函数仍报ResourceNotFound.Namespace。已准备被忽略的work/cloud-deploy/payment-notify.zip，根目录包含7个源码/配置文件，需控制台安装package.json依赖；新集合及权限状态仍待用户明确。
