@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useProtectedPage, ensureSession } from '@/services/auth'
 const { authenticated, currentUserLabel } = useProtectedPage()
@@ -157,6 +158,7 @@ function discard() {
           {{ isGroup ? '请先切换个人账本' : '确认迁移到个人账本' }}
         </button>
       </view>
+      <LedgerAd />
     </view>
   </template>
 </template>

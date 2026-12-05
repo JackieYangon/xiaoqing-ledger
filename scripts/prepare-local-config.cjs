@@ -17,7 +17,7 @@ if (minor > 99 || patch > 99 || !Number.isSafeInteger(versionCode) || versionCod
 const values = {}
 if (fs.existsSync('.env.local')) {
   for (const line of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*(XQ_APP_ID|XQ_CLOUD_ENV|XQ_AD_HOME_UNIT_ID|XQ_AD_ABOUT_UNIT_ID|XQ_AD_MODE|XQ_AD_INTERSTITIAL_UNIT_ID)\s*=\s*(.*?)\s*$/)
+    const m = line.match(/^\s*(XQ_APP_ID|XQ_CLOUD_ENV|XQ_AD_HOME_UNIT_ID|XQ_AD_ABOUT_UNIT_ID|XQ_AD_MODE|XQ_AD_INTERSTITIAL_UNIT_ID|XQ_AD_CUSTOM_UNIT_ID)\s*=\s*(.*?)\s*$/)
     if (m) values[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2')
   }
 }
@@ -32,9 +32,10 @@ const env = process.env.XQ_CLOUD_ENV || values.XQ_CLOUD_ENV || ''
 const adMode = process.env.XQ_AD_MODE ?? values.XQ_AD_MODE ?? 'smart'
 if (!['smart', 'managed'].includes(adMode)) throw new Error('Invalid XQ_AD_MODE')
 const adInterstitial = process.env.XQ_AD_INTERSTITIAL_UNIT_ID ?? values.XQ_AD_INTERSTITIAL_UNIT_ID ?? ''
+const adCustom = process.env.XQ_AD_CUSTOM_UNIT_ID ?? values.XQ_AD_CUSTOM_UNIT_ID ?? ''
 const adHome = process.env.XQ_AD_HOME_UNIT_ID ?? values.XQ_AD_HOME_UNIT_ID ?? ''
 const adAbout = process.env.XQ_AD_ABOUT_UNIT_ID ?? values.XQ_AD_ABOUT_UNIT_ID ?? ''
-for (const value of [adHome, adAbout, adInterstitial])
+for (const value of [adHome, adAbout, adInterstitial, adCustom])
   if (value && !/^adunit-[a-zA-Z0-9]+$/.test(value)) throw new Error('Invalid advertisement unit ID')
 if (appid && !/^wx[0-9a-f]{16}$/.test(appid)) throw new Error('Invalid XQ_APP_ID format')
 if (env && !/^[a-zA-Z0-9_-]+$/.test(env)) throw new Error('Invalid XQ_CLOUD_ENV format')
@@ -63,6 +64,7 @@ write(
 )
 write('src/config/ads.local.ts', '// Generated locally; do not commit.\n' +
   'export const AD_MODE: string = ' + JSON.stringify(adMode) + '\n' +
+  'export const AD_CUSTOM_UNIT_ID = ' + JSON.stringify(adCustom) + '\n' +
   'export const AD_HOME_UNIT_ID = ' + JSON.stringify(adHome) + '\n' +
   'export const AD_INTERSTITIAL_UNIT_ID = ' + JSON.stringify(adInterstitial) + '\n' +
   'export const AD_ABOUT_UNIT_ID = ' + JSON.stringify(adAbout) + '\n')

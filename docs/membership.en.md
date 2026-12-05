@@ -8,10 +8,11 @@ CNY 9.90 buys 30 × 24 hours without automatic renewal. Entitlement belongs to t
 
 ## Advertising
 
-Before selling an ad-free pass, disable all platform-managed “smart integration” ads in the WeChat console. Those injected ads are outside this repository's membership control. Create code-managed Banner ad units, then set local public configuration:
+Before selling an ad-free pass, disable all platform-managed “smart integration” ads in the WeChat console. Those injected ads are outside this repository's membership control. Create a code-managed native template ad unit (legacy home/about Banner units remain supported), then set local public configuration:
 
 ```dotenv
 XQ_AD_MODE=managed
+XQ_AD_CUSTOM_UNIT_ID=adunit-YOURCUSTOMID
 XQ_AD_INTERSTITIAL_UNIT_ID=adunit-YOURINTERSTITIALID
 XQ_AD_HOME_UNIT_ID=adunit-YOURHOMEID
 XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
@@ -58,3 +59,5 @@ Before enabling purchases, verify ordinary/paid-account advertising, cancellatio
 References: [virtual payment](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment), [order query](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order), [message push](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html).
 
 `XQ_AD_INTERSTITIAL_UNIT_ID` is an interstitial unit, distinct from Banner units. Home displays it at most once per process after verifying a signed-in non-member; guests and unknown entitlement do not show it. Banner IDs may remain empty when only the interstitial is configured.
+
+`XQ_AD_CUSTOM_UNIT_ID` uses `ad-custom` on every page and takes precedence over legacy home/about Banner units. Do not put a native template ID in Banner settings. One placement follows page content; members, guests and unknown entitlement see no ads, and failed or closed ads collapse.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { browseReady } from '@/services/auth'
 import GuestNotice from '@/components/GuestNotice.vue'
@@ -251,6 +252,7 @@ function spent(name: string) {
       >
         保存预算
       </button>
+      <LedgerAd />
     </view>
   </template>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useProtectedPage } from '@/services/auth'
 const { authenticated, currentUserLabel } = useProtectedPage()
@@ -140,6 +141,7 @@ function restore() {
           </button>
         </view>
       </view>
+      <LedgerAd />
     </view>
   </template>
 </template>

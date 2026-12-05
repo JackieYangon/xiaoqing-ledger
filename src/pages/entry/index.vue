@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { browseReady, currentUserLabel } from '@/services/auth'
 import GuestNotice from '@/components/GuestNotice.vue'
@@ -322,6 +323,7 @@ function remove() {
       </view>
       <button v-if="id" class="danger" :disabled="busy || invalid" @tap="remove">删除账单</button>
       <view class="hint muted">{{ storageLabel }}</view>
+      <LedgerAd />
     </view>
   </template>
 </template>

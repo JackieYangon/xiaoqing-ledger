@@ -51,3 +51,5 @@
 - **配置边界**：后台智能广告不由组件控制。XQ_AD_MODE默认smart，不展示代码广告且禁止月卡购买；关闭全部智能广告后配置managed及广告ID，通过真实设备确认免广告，再启用服务端XQ_VPAY_ENABLED。密钥仅服务端环境变量；具体配置见docs/membership.md。
 
 - **代码已实现，2026-12-05**：src/services/interstitial.ts在首页可见且就绪、会员状态已确认无权益时创建插屏，每次进程最多尝试展示一次；XQ_AD_INTERSTITIAL_UNIT_ID仅本地配置，遵守managed开关，游客和权益未知不弹出。
+
+- **代码已实现，2026-12-05**：全部页面复用LedgerAd，XQ_AD_CUSTOM_UNIT_ID指定原生模板ad-custom，优先于旧Banner；统一shouldShowAds会员门控，错误/关闭时折叠，广告在页面内容末尾自然滚动。

@@ -13,12 +13,13 @@
 
 ## 广告模式
 
-平台的「免开发智能接入」自动插入广告，不受本仓库广告组件的会员判断控制。启用月卡购买前，先在微信后台关闭全部智能广告，并确认新版本中没有残留的智能广告；再创建自主开发接入的 Banner 广告位。
+平台的「免开发智能接入」自动插入广告，不受本仓库广告组件的会员判断控制。启用月卡购买前，先在微信后台关闭全部智能广告，并确认新版本中没有残留的智能广告；再创建自主开发接入的原生模板广告位；旧首页及我的 Banner 配置仍兼容。
 
 在未跟踪的 `.env.local` 中配置公开广告位 ID：
 
 ```dotenv
 XQ_AD_MODE=managed
+XQ_AD_CUSTOM_UNIT_ID=adunit-YOURCUSTOMID
 XQ_AD_INTERSTITIAL_UNIT_ID=adunit-YOURINTERSTITIALID
 XQ_AD_HOME_UNIT_ID=adunit-YOURHOMEID
 XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
@@ -75,3 +76,5 @@ XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
 接口依据：[虚拟支付](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment)、[查单](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order)、[消息推送](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html)。
 
 `XQ_AD_INTERSTITIAL_UNIT_ID` 为插屏广告位（不同于 Banner）。首页就绪、登录权益确认且非会员时每次进程启动最多显示一次；未登录和权益未知时不弹出。可以只配置插屏广告位，Banner 留空。
+
+`XQ_AD_CUSTOM_UNIT_ID` 为各页面共用的原生模板广告位，使用 `ad-custom`，优先于首页和我的旧 Banner 配置；请勿将原生模板 ID 填入 Banner 配置。每页内容末尾一处，会员、游客及权益未知时不展示，失败或关闭后收起。

@@ -1,6 +1,6 @@
 {
   "name": "xiaoqing-ledger",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "scripts": {
     "dev:mp-weixin": "node scripts/prepare-local-config.cjs --mp-mode dev && uni -p mp-weixin",
     "build:mp-weixin": "node scripts/prepare-local-config.cjs --mp-mode build && uni build -p mp-weixin && node scripts/check-mp-quality.cjs",

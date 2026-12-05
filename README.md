@@ -3,7 +3,7 @@
 <p align="center"><b>把日子，记清楚。</b><br />基于 uni-app、Vue 3 和 TypeScript 的微信记账小程序。</p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <p align="center">
-  <a href="#v130"><img src="https://img.shields.io/badge/version-1.3.0-237859?style=flat-square" alt="版本 1.3.0" /></a>
+  <a href="#v140"><img src="https://img.shields.io/badge/version-1.4.0-237859?style=flat-square" alt="版本 1.4.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">界面预览</a> · <a href="#demo">操作演示</a> · <a href="#主要功能">功能介绍</a> · <a href="#启动">快速开始</a> · <a href="#微信云开发">云端部署</a></p>
-<p align="center">版本 1.3.0 · 免广告月卡 · 群组管理员</p>
+<p align="center">版本 1.4.0 · 免广告月卡 · 群组管理员</p>
 
 <a name="screenshots"></a>
 <h2 align="center">界面预览</h2>
@@ -45,8 +45,10 @@
 
 **最新 Windows 下载：1.0.5。** [下载 Windows x64 安装包、使用说明和 SHA-256 校验文件](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5)，或查看[发布说明](docs/releases/v1.0.5.md)。安装包未签名；使用小程序体验版时需要体验成员权限。
 
-<a name="v130"></a>
-## 1.3.0
+<a name="v140"></a>
+## 1.4.0
+
+各页面内容底部接入原生模板广告，登录且确认无有效月卡时展示；会员免广告，加载失败或关闭后收起广告区域。
 
 新增首页启动插屏，确认无有效月卡后每次打开最多展示一次。
 
