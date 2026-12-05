@@ -12,6 +12,7 @@ Before selling an ad-free pass, disable all platform-managed “smart integratio
 
 ```dotenv
 XQ_AD_MODE=managed
+XQ_AD_INTERSTITIAL_UNIT_ID=adunit-YOURINTERSTITIALID
 XQ_AD_HOME_UNIT_ID=adunit-YOURHOMEID
 XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
 ```
@@ -55,3 +56,5 @@ The notification build copies shared modules; generated files are ignored. Order
 Before enabling purchases, verify ordinary/paid-account advertising, cancellation, exactly-once fulfillment, foreground recovery, renewal, refunds and account switching on real devices. Operators must confirm real payment/refund actions; simulated tests do not perform real transactions.
 
 References: [virtual payment](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment), [order query](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order), [message push](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html).
+
+`XQ_AD_INTERSTITIAL_UNIT_ID` is an interstitial unit, distinct from Banner units. Home displays it at most once per process after verifying a signed-in non-member; guests and unknown entitlement do not show it. Banner IDs may remain empty when only the interstitial is configured.

@@ -31,7 +31,7 @@
 
 ## 配置与生成链
 
-- 应用版本唯一来源为根 package.json.version，当前为 1.2.0。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码，1.2.0 对应数字代码 10200。云函数子包版本是独立元数据。
+- 应用版本唯一来源为根 package.json.version，当前为 1.3.0。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码，1.3.0 对应数字代码 10300。云函数子包版本是独立元数据。
 - 配置脚本接受 --mp-mode dev|build 和 --require-cloud。开发/生产命令传入对应模式；不指定模式时保留已知 dist/dev/mp-weixin/ 或 dist/build/mp-weixin/，否则取模板默认值。
 - AppID 优先级为进程 XQ_APP_ID、.env.local 中 XQ_APP_ID、本地项目既有 AppID；显式空值选择游客模式，touristappid 视为无正式 AppID。XQ_CLOUD_ENV 来自进程环境或 .env.local，单有 AppID 不会自动得到云环境。
 - 模板为 src/manifest.template.json 和 project.config.template.json。生成的 src/manifest.json、project.config.json、src/config/cloud.local.ts、cloudfunctions/ledger/local-config.json 均忽略提交。所有输入校验后才写入，内容不变则不重写；普通预览构建允许空部署配置。
@@ -49,3 +49,5 @@
 - **代码已实现**：payment.js负责微信登录码交换、服务端签名、查单和发货确认；membership.js事务处理xq_users权益、xq_orders和xq_requests幂等回执。用户资料公开接口保留字段白名单，不暴露会员或订单。
 - **代码已实现**：独立payment-notify安全模式JSON通知接口校验签名、AES解密及AppID；ledger保留非匿名云调用。ledgerRecurring每5分钟兼顾支付补查与发货确认重试。
 - **配置边界**：后台智能广告不由组件控制。XQ_AD_MODE默认smart，不展示代码广告且禁止月卡购买；关闭全部智能广告后配置managed及广告ID，通过真实设备确认免广告，再启用服务端XQ_VPAY_ENABLED。密钥仅服务端环境变量；具体配置见docs/membership.md。
+
+- **代码已实现，2026-12-05**：src/services/interstitial.ts在首页可见且就绪、会员状态已确认无权益时创建插屏，每次进程最多尝试展示一次；XQ_AD_INTERSTITIAL_UNIT_ID仅本地配置，遵守managed开关，游客和权益未知不弹出。

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useStartupInterstitial } from '@/services/interstitial'
+useStartupInterstitial()
 import SessionNotice from '@/components/SessionNotice.vue'
 import MembershipCard from '@/components/MembershipCard.vue'
 import LedgerAd from '@/components/LedgerAd.vue'

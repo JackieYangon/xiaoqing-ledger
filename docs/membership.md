@@ -19,6 +19,7 @@
 
 ```dotenv
 XQ_AD_MODE=managed
+XQ_AD_INTERSTITIAL_UNIT_ID=adunit-YOURINTERSTITIALID
 XQ_AD_HOME_UNIT_ID=adunit-YOURHOMEID
 XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
 ```
@@ -72,3 +73,5 @@ XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
 用正式配置进行真实设备验证：普通账号可展示广告、会员账号不展示广告，支付取消不发放、成功支付只发放一次、回到前台恢复权益、续购叠加、退款回收及账号切换隔离。实际付款和退款操作由运营者确认执行；自动化模拟测试不产生真实交易。
 
 接口依据：[虚拟支付](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment)、[查单](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order)、[消息推送](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html)。
+
+`XQ_AD_INTERSTITIAL_UNIT_ID` 为插屏广告位（不同于 Banner）。首页就绪、登录权益确认且非会员时每次进程启动最多显示一次；未登录和权益未知时不弹出。可以只配置插屏广告位，Banner 留空。
