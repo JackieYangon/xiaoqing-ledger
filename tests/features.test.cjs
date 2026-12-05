@@ -336,6 +336,7 @@ const { emptyState, normalizeState } = require('../cloudfunctions/ledger/core.cj
     vm = require('node:vm')
   let runtimeContext = {},
     scheduled = 0,
+    paymentChecks = 0,
     marker
   const exports = {}
   const fakeDB = {
@@ -355,6 +356,8 @@ const { emptyState, normalizeState } = require('../cloudfunctions/ledger/core.cj
         return { init: () => {}, database: () => fakeDB, getWXContext: () => runtimeContext }
       if (name === './handler')
         return { createHandler: () => async () => ({ ok: false, code: 'AUTH' }) }
+      if (name === './membership')
+        return { createMembership: () => ({ reconcilePending: async () => { paymentChecks++; return { checked: 0, failed: 0 } } }) }
       if (name === './features')
         return {
           createFeatures: () => ({
@@ -371,9 +374,11 @@ const { emptyState, normalizeState } = require('../cloudfunctions/ledger/core.cj
   runtimeContext = { SOURCE: 'wx_client', OPENID: 'fake', APPID: APP_ID }
   assert.equal((await exports.main(timerEvent)).code, 'AUTH')
   assert.equal(scheduled, 0)
+  assert.equal(paymentChecks, 0)
   runtimeContext = { SOURCE: 'wx_trigger' }
   await exports.main(timerEvent)
   assert.equal(scheduled, 1)
+  assert.equal(paymentChecks, 1)
   assert.equal(marker.healthy, true)
   console.log(
     'PASS features: profiles, group join/invite rotation/membership, shared budget, private separation, author forgery rejection, recurring monthly/weekly boundaries, manual/automatic dedup, concurrent timer retries, pause/deletion/leave safety, import attribution',

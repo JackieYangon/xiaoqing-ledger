@@ -7,6 +7,9 @@ fs.mkdirSync(target, { recursive: true })
 for (const file of [
   'handler.js',
   'features.js',
+  'users.js',
+  'membership.js',
+  'payment.js',
   'core.cjs',
   'desktop-auth.js',
   'local-config.json',

@@ -201,3 +201,14 @@ for (const version of ['1.0.2', '1.0.3']) {
   assert.equal(exports.APP_VERSION, version, 'the displayed version follows the package without regeneration')
 }
 console.log('PASS version and local configuration: version source, build targets, deployment preflight, guest previews, write protection')
+
+const withAds = generate('1.2.0', { localEnv: 'XQ_AD_HOME_UNIT_ID=adunit-home123\nXQ_AD_ABOUT_UNIT_ID=adunit-about456\n' })
+withAds.run()
+assert.match(withAds.files.get('src/config/ads.local.ts'), /adunit-home123/)
+assert.match(withAds.files.get('src/config/ads.local.ts'), /adunit-about456/)
+withAds.run({ env: { XQ_AD_HOME_UNIT_ID: '' } })
+assert.match(withAds.files.get('src/config/ads.local.ts'), /AD_HOME_UNIT_ID = ""/)
+assertNoWrites(generate('1.2.0', { localEnv: 'XQ_AD_HOME_UNIT_ID=invalid-id\n' }), /advertisement/)
+
+assert.match(withAds.files.get('src/config/ads.local.ts'), /AD_MODE: string = "smart"/)
+assertNoWrites(generate('1.2.0', { localEnv: 'XQ_AD_MODE=invalid\n' }), /XQ_AD_MODE/)

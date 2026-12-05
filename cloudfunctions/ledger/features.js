@@ -1,4 +1,5 @@
 const crypto = require('node:crypto')
+const { readUser, ensureUser, profileId, profileDefault } = require('./users')
 const {
   emptyState,
   validate,
@@ -29,15 +30,6 @@ const get = async (ref) => {
   const {_id,...data}=value
   return data
 }
-const profileId = (owner) => 'profile_' + owner
-const profileDefault = (owner) => ({
-  type: 'profile',
-  owner,
-  name: '微信用户 · ' + owner.slice(0, 8),
-  avatar: '',
-  groups: [],
-  version: 0,
-})
 const chinaDate = (now = Date.now()) => new Date(now + 8 * 3600000).toISOString().slice(0, 10)
 function periodOf(rule, date) {
   if (!validDate(date)) reject('日期无效')
@@ -108,7 +100,7 @@ function createFeatures(db, services = {}) {
   const books = db.collection('xq_books'),
     requests = db.collection('xq_requests')
   async function profile(owner) {
-    return (await get(books.doc(profileId(owner)))) || profileDefault(owner)
+    return ensureUser(db, owner)
   }
   async function avatarURLs(profiles) {
     if (!services.urls) return profiles
@@ -131,7 +123,7 @@ function createFeatures(db, services = {}) {
     )[0]
   }
   async function author(owner, tx = db) {
-    const p = (await get(tx.collection('xq_books').doc(profileId(owner)))) || profileDefault(owner)
+    const p = tx === db ? await ensureUser(db, owner) : await readUser(tx, owner)
     return { id: owner, name: p.name, avatar: p.avatar }
   }
   async function access(scope, owner, tx = db) {
@@ -180,12 +172,13 @@ function createFeatures(db, services = {}) {
         )
       }
       await db.runTransaction(async (tx) => {
-        const ref = tx.collection('xq_books').doc(profileId(owner)),
-          p = (await get(ref)) || profileDefault(owner)
+        const ref = tx.collection('xq_users').doc(owner),
+          p = await readUser(tx, owner)
         if (args.version !== p.version) reject('资料已更新，请刷新后重试', 'CONFLICT')
         p.name = args.name.trim()
         if (newAvatar) p.avatar = newAvatar
         p.version++
+        p.updatedAt = new Date().toISOString()
         await ref.set({ data: p })
       })
       return { profile: await publicProfile(owner) }
@@ -197,7 +190,7 @@ function createFeatures(db, services = {}) {
       const groupId = 'group_' + hash(owner + ':' + args.requestId).slice(0, 32)
       await db.runTransaction(async (tx) => {
         const b = tx.collection('xq_books'),
-          p = (await get(b.doc(profileId(owner)))) || profileDefault(owner),
+          p = await readUser(tx, owner),
           existing = await get(b.doc(groupId))
         if (existing) {
           if (existing.creator !== owner) reject('群组无权访问')
@@ -216,7 +209,8 @@ function createFeatures(db, services = {}) {
             createdAt: new Date().toISOString(),
           },
         })
-        await b.doc(profileId(owner)).set({ data: p })
+        p.updatedAt = new Date().toISOString()
+        await tx.collection('xq_users').doc(owner).set({ data: p })
       })
       return { groupId }
     }
@@ -249,7 +243,7 @@ function createFeatures(db, services = {}) {
           invite = await get(tx.collection('xq_requests').doc('invite_' + inviteHash))
         if (!invite || invite.expiresAt < Date.now()) reject('邀请码无效或已过期')
         const g = await get(b.doc(invite.groupId)),
-          p = (await get(b.doc(profileId(owner)))) || profileDefault(owner)
+          p = await readUser(tx, owner)
         if (!g || g.inviteHash !== inviteHash) reject('邀请码已失效')
         if (!g.members.includes(owner)) {
           if (g.members.length >= 20 || p.groups.length >= 20)
@@ -258,7 +252,8 @@ function createFeatures(db, services = {}) {
         }
         if (!p.groups.includes(invite.groupId)) p.groups.push(invite.groupId)
         await b.doc(invite.groupId).set({ data: g })
-        await b.doc(profileId(owner)).set({ data: p })
+        p.updatedAt = new Date().toISOString()
+        await tx.collection('xq_users').doc(owner).set({ data: p })
         return { groupId: invite.groupId }
       })
       return result.result || result
@@ -292,14 +287,15 @@ function createFeatures(db, services = {}) {
       await db.runTransaction(async (tx) => {
         const b = tx.collection('xq_books'),
           g = await get(b.doc(args.groupId)),
-          p = (await get(b.doc(profileId(owner)))) || profileDefault(owner)
+          p = await readUser(tx, owner)
         member(g, owner)
         if (g.creator !== owner) reject('只有群主可以删除群组', 'FORBIDDEN')
         if (g.count !== 0 || g.members.length !== 1 || (g.ruleIds || []).length)
           reject('只能删除没有账单、定期项目和其他成员的空群组')
         p.groups = p.groups.filter((v) => v !== args.groupId)
         await b.doc(args.groupId).remove()
-        await b.doc(profileId(owner)).set({ data: p })
+        p.updatedAt = new Date().toISOString()
+        await tx.collection('xq_users').doc(owner).set({ data: p })
       })
       return {}
     }
@@ -307,7 +303,7 @@ function createFeatures(db, services = {}) {
       await db.runTransaction(async (tx) => {
         const b = tx.collection('xq_books'),
           g = await get(b.doc(args.groupId)),
-          p = (await get(b.doc(profileId(owner)))) || profileDefault(owner)
+          p = await readUser(tx, owner)
         member(g, owner)
         if (g.creator === owner) reject('群主不能退出自己创建的群组')
         g.members = g.members.filter((v) => v !== owner)
@@ -315,7 +311,8 @@ function createFeatures(db, services = {}) {
         g.revision++
         p.groups = p.groups.filter((v) => v !== args.groupId)
         await b.doc(args.groupId).set({ data: g })
-        await b.doc(profileId(owner)).set({ data: p })
+        p.updatedAt = new Date().toISOString()
+        await tx.collection('xq_users').doc(owner).set({ data: p })
       })
       return {}
     }

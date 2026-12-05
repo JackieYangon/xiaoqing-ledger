@@ -1,5 +1,6 @@
 const { createFeatures, isAdmin, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
 const crypto = require('node:crypto')
+const { createMembership } = require('./membership')
 const {
   emptyState,
   parseBackup,
@@ -74,6 +75,7 @@ function checkSize(data) {
 }
 function createHandler(db, services = {}, desktopOwner = null) {
   const features = createFeatures(db, services)
+  const membership = createMembership(db, { appid: APP_ID, ...services.membership })
   return async (event, context) => {
     try {
       if (!APP_ID || (!desktopOwner && (!context?.OPENID || context.APPID !== APP_ID)))
@@ -119,6 +121,11 @@ function createHandler(db, services = {}, desktopOwner = null) {
         return await confirmDesktop(db, owner, event.scene, event.decision)
       }
       if (action === 'session') return { ok: true, accountId: owner, expiresAt: session.expiresAt }
+      if (['membershipStatus', 'membershipCreateOrder', 'membershipOrder', 'membershipOrders'].includes(action)) {
+        if (event.accountId !== owner) fail('AUTH', '微信身份发生变化，请重新打开小程序')
+        const result = await membership.handle(event, owner, desktopOwner ? null : context)
+        return { ok: true, accountId: owner, ...result }
+      }
       if (
         [
           'workspace',

@@ -3,7 +3,7 @@
 <p align="center"><b>Record daily spending. Keep your books in sync.</b><br />A WeChat bookkeeping mini program built with uni-app, Vue 3 and TypeScript.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/releases/v1.0.5.md">v1.0.5 release notes</a></p>
 <p align="center">
-  <a href="#whats-new-in-v105"><img src="https://img.shields.io/badge/version-1.0.5-237859?style=flat-square" alt="Version 1.0.5" /></a>
+  <a href="#v120"><img src="https://img.shields.io/badge/version-1.2.0-237859?style=flat-square" alt="Version 1.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">Screenshots</a> · <a href="#demo">Live demo GIF</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#deploying-cloud-development">Cloud deployment</a></p>
-<p align="center">Version 1.0.5 · Refreshed interface · Budget usage bars</p>
+<p align="center">Version 1.2.0 · Ad-free pass · Group administrators</p>
 
 <a name="screenshots"></a>
 <h2 align="center">A look inside</h2>
@@ -44,6 +44,15 @@ The interface is in Simplified Chinese; this README provides English setup and u
 ---
 
 **Latest Windows download: 1.0.5.** [Download the Windows x64 installer, quickstart and SHA-256 checksums](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5), or read the [release notes](docs/releases/v1.0.5.md). The installer is unsigned. Access to the trial mini program requires trial membership.
+
+<a name="v120"></a>
+## Version 1.2.0
+
+- Home and My offer an ad-free pass: CNY 9.90 for 30 days, a one-time purchase with no automatic renewal. Repeat purchases extend from the later of now or the current expiry.
+- View account entitlement, purchase history and payment confirmation status. Entitlement follows the same account across phones and is not shared with group members.
+- `xq_users` stores profiles and membership; `xq_orders` stores purchases. Compatible migration preserves the original profile records, account IDs and ledger associations.
+- Code-managed advertising does not load while the pass is active. See [payment and advertising setup](docs/membership.en.md).
+- Group administrators can edit other members' entries and manage roles.
 
 ## What's new in v1.0.5
 
@@ -157,7 +166,7 @@ Documentation images live in `docs/images/`, outside `src/static/`, and are not 
 
 ## Deploying Cloud Development
 
-1. Create `xq_books`, `xq_entries` and `xq_requests` in your own cloud environment. Set all three to **administrator-only read/write**. Clients access data through cloud functions, not directly.
+1. Create `xq_books`, `xq_entries`, `xq_requests`, `xq_users` and `xq_orders` in your own cloud environment. Set all five to **administrator-only read/write**. Clients access data through cloud functions, not directly.
 2. Run `pnpm build:cloud` to prepare local configuration and generate shared validation code.
 3. Right-click `cloudfunctions/ledger` in WeChat Developer Tools and upload/deploy with dependencies installed in the cloud. Choose your own environment. Include the generated `local-config.json`, or set the cloud function environment variable `XQ_APP_ID`. A missing AppID causes requests to be rejected rather than bypassing identity validation.
 4. Set the function timeout to **20 seconds** and confirm it is active.
@@ -184,7 +193,7 @@ Each invocation processes up to 20 due rules and advances their next date after 
 - Signing out removes the local login record, clears in-memory account data and filters, and returns to guest browsing without deleting cloud records or other devices' sessions. Deleting the mini program's local storage also removes its remembered login; this differs from clearing the developer tools' compilation cache. An identity change clears the previous account state and requires a new voluntary sign-in. Login-storage failures display an error without modifying existing bills.
 - The app processes account identifiers, voluntarily provided profile details, entries, budgets and group membership. Shared book entries and author details are visible to group members. Open-source licensing does not authorize access to users' data.
 - Avatar uploads accept PNG/JPEG, are compressed by the client and checked by the server, with a size limit of roughly 200 KB. Storage paths are assigned on the server, and temporary display URLs are returned. Old avatar files are retained for historical records. Automated profile/avatar content moderation is not currently included.
-- `xq_books` stores books, profiles, groups and recurring rules. `xq_entries` stores records. `xq_requests` stores sessions, idempotency receipts, invitations and period markers. Do not delete `cycle_` markers: doing so can allow a deleted periodic entry to be recreated.
+- `xq_books` stores books, groups and recurring rules. `xq_users` stores profiles and membership, with compatible migration preserving original profile documents in `xq_books`. `xq_orders` stores purchases and fulfillment records. `xq_entries` stores records. `xq_requests` stores sessions, idempotency receipts, invitations and period markers. Do not delete `cycle_` markers: doing so can allow a deleted periodic entry to be recreated.
 - This repository contains no maintainer deployment identifiers. Never commit `.env.local`, AppSecret, access tokens, private keys, account exports or personal screenshots. Never put service credentials in frontend environment variables.
 
 ## Backups, migration and limits

@@ -1,6 +1,6 @@
 # 架构与数据流
 
-核对日期：2026-11-10。以下为**代码已实现**，证据为所列源码，不表示线上部署或真机通过。核心架构最初记录于 2026-10-28；本轮版本改动集中于小程序界面、预算用量展示和静态说明文案，不改变认证、云端协议及数据格式。
+核对日期：2026-12-05。以下为**代码已实现**，证据为所列源码，不表示线上部署或真机通过。核心架构最初记录于 2026-10-28；本轮新增用户集合、免广告月卡、订单及支付通知，账单 schema 和账号归属算法不变。
 
 ## 客户端与入口
 
@@ -22,7 +22,7 @@
 
 ## 云端与数据安全
 
-- xq_books 保存账本设置、资料、群组及定期规则；xq_entries 保存账单；xq_requests 保存会话、幂等回执、邀请、配对和 cycle_ 周期标记。集合管理员权限是部署要求，不由本地代码检查推定线上已满足。
+- xq_users 保存用户资料、群组关系及会员权益（旧 xq_books/profile_ 兼容迁移并保留）；xq_orders 保存购买、发放及退款记录；xq_books 保存账本设置、群组及定期规则；xq_entries 保存账单；xq_requests 保存会话、幂等回执、邀请、配对和 cycle_ 周期标记。集合管理员权限是部署要求，不由本地代码检查推定线上已满足。
 - 群组成员资格在读取及事务内重新验证；群主管理预算、分类和导入，普通成员只修改/删除自己的普通账单；管理员可编辑他人账单且保留原作者。管理员由创建者及 admins 列表确定，旧群组无 admins 时创建者仍为管理员；身份调整在事务内校验，退出清除管理员资格。自动定期账单允许关联同项目的手动记录更新，保留这一例外语义。
 - 写入用请求指纹和回执去重，校验账本 revision 和记录 version；事务同时更新账单、计数及设置。不确定结果保留待确认请求，冲突需刷新后再确认。
 - features.js 按北京时间计算周/月周期，cycleId(scope, ruleId, period) 保证关联唯一；每次调度最多处理 20 个到期规则。全局任务入口只接受可信 SOURCE=wx_trigger 且匹配 timer 名称的请求。
@@ -31,7 +31,7 @@
 
 ## 配置与生成链
 
-- 应用版本唯一来源为根 package.json.version，当前为 1.0.5。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码，1.0.5 对应数字代码 10005。云函数子包版本是独立元数据。
+- 应用版本唯一来源为根 package.json.version，当前为 1.2.0。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码，1.2.0 对应数字代码 10200。云函数子包版本是独立元数据。
 - 配置脚本接受 --mp-mode dev|build 和 --require-cloud。开发/生产命令传入对应模式；不指定模式时保留已知 dist/dev/mp-weixin/ 或 dist/build/mp-weixin/，否则取模板默认值。
 - AppID 优先级为进程 XQ_APP_ID、.env.local 中 XQ_APP_ID、本地项目既有 AppID；显式空值选择游客模式，touristappid 视为无正式 AppID。XQ_CLOUD_ENV 来自进程环境或 .env.local，单有 AppID 不会自动得到云环境。
 - 模板为 src/manifest.template.json 和 project.config.template.json。生成的 src/manifest.json、project.config.json、src/config/cloud.local.ts、cloudfunctions/ledger/local-config.json 均忽略提交。所有输入校验后才写入，内容不变则不重写；普通预览构建允许空部署配置。
@@ -42,3 +42,10 @@
 - dist/、release/、work/、node_modules/ 和本地部署配置被忽略；outputs/ 已跟踪，不作为默认私人工作目录。桌面附件通过发布资产交付，不加入源码提交。
 
 证据：package scripts、.env.example、.gitignore、配置/构建/上传脚本及回归测试。实际测试和发布情况见 status.md，发布步骤见 workflows.md。
+
+## 免广告月卡（2026-12-05）
+
+- **代码已实现**：首页和「我的」共享 MembershipCard，会员页提供990分30天单次购买、订单查询与售后入口。src/services/membership.ts维护个人权益、账号变化隔离、按服务器时间到期刷新及本地待确认购买恢复。
+- **代码已实现**：payment.js负责微信登录码交换、服务端签名、查单和发货确认；membership.js事务处理xq_users权益、xq_orders和xq_requests幂等回执。用户资料公开接口保留字段白名单，不暴露会员或订单。
+- **代码已实现**：独立payment-notify安全模式JSON通知接口校验签名、AES解密及AppID；ledger保留非匿名云调用。ledgerRecurring每5分钟兼顾支付补查与发货确认重试。
+- **配置边界**：后台智能广告不由组件控制。XQ_AD_MODE默认smart，不展示代码广告且禁止月卡购买；关闭全部智能广告后配置managed及广告ID，通过真实设备确认免广告，再启用服务端XQ_VPAY_ENABLED。密钥仅服务端环境变量；具体配置见docs/membership.md。

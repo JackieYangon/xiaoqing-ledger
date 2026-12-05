@@ -25,3 +25,13 @@ Thumbs.db
 /cloudfunctions/desktop-gateway/local-config.json
 /desktop/config.local.json
 /release/
+
+/src/config/ads.local.ts
+/cloudfunctions/desktop-gateway/users.js
+/cloudfunctions/desktop-gateway/membership.js
+/cloudfunctions/desktop-gateway/payment.js
+
+/cloudfunctions/payment-notify/users.js
+/cloudfunctions/payment-notify/membership.js
+/cloudfunctions/payment-notify/payment.js
+/cloudfunctions/payment-notify/local-config.json

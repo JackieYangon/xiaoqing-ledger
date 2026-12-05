@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import SessionNotice from '@/components/SessionNotice.vue'
+import MembershipCard from '@/components/MembershipCard.vue'
+import LedgerAd from '@/components/LedgerAd.vue'
+import { AD_HOME_UNIT_ID } from '@/config/ads'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
 import { browseReady, authenticated } from '@/services/auth'
@@ -91,6 +94,7 @@ onShow(refresh)
           </view>
         </view>
       </view>
+      <MembershipCard />
       <button class="primary add" @tap="openEntry()"><text class="add-symbol">＋</text>记一笔</button>
       <view class="card budget-card" @tap="navigate('budget')">
         <view class="row">
@@ -140,6 +144,7 @@ onShow(refresh)
         </view>
         <BillList :items="recent" :hidden="state.hideAmounts" />
       </view>
+      <LedgerAd :unit-id="AD_HOME_UNIT_ID" />
       <view v-if="authenticated" class="sync-status" @tap="navigate('sync')"><text class="status-dot" />{{ storageLabel }} ›</view>
     </view>
   </template>

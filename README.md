@@ -3,7 +3,7 @@
 <p align="center"><b>把日子，记清楚。</b><br />基于 uni-app、Vue 3 和 TypeScript 的微信记账小程序。</p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <p align="center">
-  <a href="#v105"><img src="https://img.shields.io/badge/version-1.0.5-237859?style=flat-square" alt="版本 1.0.5" /></a>
+  <a href="#v120"><img src="https://img.shields.io/badge/version-1.2.0-237859?style=flat-square" alt="版本 1.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">界面预览</a> · <a href="#demo">操作演示</a> · <a href="#主要功能">功能介绍</a> · <a href="#启动">快速开始</a> · <a href="#微信云开发">云端部署</a></p>
-<p align="center">版本 1.0.5 · 界面焕新 · 预算使用进度</p>
+<p align="center">版本 1.2.0 · 免广告月卡 · 群组管理员</p>
 
 <a name="screenshots"></a>
 <h2 align="center">界面预览</h2>
@@ -44,6 +44,15 @@
 ---
 
 **最新 Windows 下载：1.0.5。** [下载 Windows x64 安装包、使用说明和 SHA-256 校验文件](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5)，或查看[发布说明](docs/releases/v1.0.5.md)。安装包未签名；使用小程序体验版时需要体验成员权限。
+
+<a name="v120"></a>
+## 1.2.0 更新
+
+- 首页与「我的」提供免广告月卡入口：¥9.90 / 30 天，单次购买、不自动续费，续购从当前时间与原到期时间中较晚者起延长。
+- 月卡页展示个人权益有效期、购买记录与订单状态，支持付款后重新查询确认；同一账号换手机可恢复权益，群组成员各自购买。
+- 用户资料及会员权益独立存入 `xq_users`，购买记录存入 `xq_orders`；旧资料兼容迁移，原账号和账单关联保留。
+- 广告位支持代码控制，会员有效期内不加载广告。配置方法见[免广告月卡与广告部署](docs/membership.md)。
+- 群组创建者默认为管理员，可编辑其他成员账单并调整其他人的管理员或成员身份。
 
 <a name="v105"></a>
 ## 1.0.5 更新
@@ -189,7 +198,7 @@ node scripts/check-mp-quality.cjs dist/dev/mp-weixin
 
 部署步骤：
 
-1. 在云开发中创建 `xq_books`、`xq_entries`、`xq_requests` 三个集合，权限均设为「仅管理员可读写」。客户端禁止直接读写集合，仅通过云函数访问。
+1. 在云开发中创建 `xq_books`、`xq_entries`、`xq_requests`、`xq_users`、`xq_orders` 五个集合，权限均设为「仅管理员可读写」。客户端禁止直接读写集合，仅通过云函数访问。
 2. 执行 `pnpm build:cloud`，生成云函数共用的数据校验代码。
 3. 在开发者工具右键 `cloudfunctions/ledger`，选择「上传并部署：云端安装依赖」，目标环境选择上述 ID。
 4. 将 `ledger` 超时设为 **20 秒**，确认状态为 Active。
@@ -197,7 +206,7 @@ node scripts/check-mp-quality.cjs dist/dev/mp-weixin
 
 查询使用 `xq_entries` 的 owner 条件与 _id 升序分页。数据量增长或控制台提示缺少索引时，为此集合建立 owner 升序、_id 升序的复合索引。
 
-更换环境或 AppID 请修改未跟踪的 `.env.local` 并运行 `pnpm setup:local`，重新构建并部署云函数。无需填写 AppSecret。
+更换环境或 AppID 请修改未跟踪的 `.env.local` 并运行 `pnpm setup:local`，重新构建并部署云函数。普通账本无需填写 AppSecret；启用虚拟支付时仅在云函数环境中配置，详见[月卡部署说明](docs/membership.md)。
 
 ## 定时触发器部署
 
@@ -205,7 +214,7 @@ node scripts/check-mp-quality.cjs dist/dev/mp-weixin
 
 任务每次最多处理 20 个到期项目，事务成功后推进 nextDate，积压任务在后续触发继续处理。并发任务和客户端手动补记使用相同的周期标记，写入与预算相关计数保持原子性。大量项目时应监控执行时间、失败日志和积压，并相应扩大处理能力。
 
-继续使用原有三个仅管理员可读写集合：xq_books 保存账本、profile_ 用户资料、group_ 群组和 rule_ 定期项目；xq_entries 保存账单；xq_requests 保存会话、幂等回执、invite_ 邀请和 cycle_ 周期标记。不能随意删除 cycle_ 文档，否则会破坏去重语义。定期查询建议为 xq_books 建立 type、active、nextDate 升序复合索引；按账本校验可再增加 scope 字段。现有个人账本 ID 不变，旧账单保持可读。
+五个集合均仅管理员可读写：xq_books 保存账本、group_ 群组和 rule_ 定期项目；xq_users 保存用户资料与会员权益，兼容迁移并保留 xq_books 中的旧 profile_ 记录；xq_orders 保存购买及权益发放记录；xq_entries 保存账单；xq_requests 保存会话、幂等回执、invite_ 邀请和 cycle_ 周期标记。不能随意删除 cycle_ 文档，否则会破坏去重语义。定期查询建议为 xq_books 建立 type、active、nextDate 升序复合索引；按账本校验可再增加 scope 字段。现有个人账本 ID 不变，旧账单保持可读。
 
 头像由客户端压缩后交给已登录云函数上传，仅接受 PNG/JPEG、最大约 200KB；存储路径由服务端按账号生成，返回受限时效的预览地址。更换头像保留旧文件以支持历史账单，不要批量删除 avatars 目录。资料与头像目前不包含自动内容审核，公开发布前应结合使用范围配置必要的审核流程。
 

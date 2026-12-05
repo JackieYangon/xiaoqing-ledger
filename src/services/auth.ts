@@ -15,7 +15,7 @@ export const currentUserLabel = computed(() =>
 )
 const publicPages = new Set([
   '/pages/home/index', '/pages/records/index', '/pages/stats/index', '/pages/about/index',
-  '/pages/entry/index', '/pages/budget/index', '/pages/categories/index', '/pages/login/index',
+  '/pages/membership/index', '/pages/entry/index', '/pages/budget/index', '/pages/categories/index', '/pages/login/index',
 ])
 let token = '', expiresAt = 0, generation = 0, redirecting = false
 let initialized = false, guardsInstalled = false, cacheReadFailed = false, storedCredentials = ''
