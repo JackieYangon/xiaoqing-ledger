@@ -77,7 +77,9 @@ function check(owner: string, attempt: number) {
     throw new Error('账号已变化，请重新操作')
 }
 async function request(action: string, args = {}) {
-  const result = await authenticatedCall({ action, args })
+  const accountId = currentUser.value?.accountId
+  if (!accountId) throw new Error('请先登录')
+  const result = await authenticatedCall({ action, args, accountId })
   if (!result?.ok) throw new Error(result?.message || '暂时无法连接会员服务，请稍后重试')
   return result
 }

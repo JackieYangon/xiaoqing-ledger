@@ -19,6 +19,8 @@ function fixture() {
     onForegroundCheck: fn => listeners.foreground.push(fn),
     authenticatedCall: async event => {
       calls.push(event)
+      // Match the cloud handler identity requirement for every membership action.
+      if (event.accountId !== currentUser.value?.accountId) return { ok: false, code: 'AUTH', message: 'identity mismatch' }
       if (handler) return handler(event)
       if (event.action === 'membershipStatus') return statusReply || status()
       if (event.action === 'membershipCreateOrder') return { ok: true, orderId: 'order1', payData: { signData: 'signed' } }
