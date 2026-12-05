@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useProtectedPage } from '@/services/auth'
 const { authenticated, currentUserLabel } = useProtectedPage()
@@ -141,7 +141,7 @@ function restore() {
           </button>
         </view>
       </view>
-      <LedgerAd />
+      <!-- 自定义广告暂时停用：<LedgerAd /> -->
     </view>
   </template>
 </template>

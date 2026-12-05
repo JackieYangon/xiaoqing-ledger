@@ -1,5 +1,6 @@
 # Ad-free pass and advertising setup
 
+Membership entry points, new purchases and all code-managed ads are disabled in the current version. Existing order handling is retained. These instructions apply when restoring the feature; disable platform smart ads before restoration.
 [简体中文](membership.md) · [README](../README.en.md)
 
 ## Purchase rules

@@ -3,7 +3,7 @@
 <p align="center"><b>把日子，记清楚。</b><br />基于 uni-app、Vue 3 和 TypeScript 的微信记账小程序。</p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <p align="center">
-  <a href="#v141"><img src="https://img.shields.io/badge/version-1.4.1-237859?style=flat-square" alt="版本 1.4.1" /></a>
+  <a href="#v150"><img src="https://img.shields.io/badge/version-1.5.0-237859?style=flat-square" alt="版本 1.5.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">界面预览</a> · <a href="#demo">操作演示</a> · <a href="#主要功能">功能介绍</a> · <a href="#启动">快速开始</a> · <a href="#微信云开发">云端部署</a></p>
-<p align="center">版本 1.4.1 · 免广告月卡 · 群组管理员</p>
+<p align="center">版本 1.5.0 · 公告提醒 · 群组管理员</p>
 
 <a name="screenshots"></a>
 <h2 align="center">界面预览</h2>
@@ -44,6 +44,14 @@
 ---
 
 **最新 Windows 下载：1.0.5。** [下载 Windows x64 安装包、使用说明和 SHA-256 校验文件](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5)，或查看[发布说明](docs/releases/v1.0.5.md)。安装包未签名；使用小程序体验版时需要体验成员权限。
+
+<a name="v150"></a>
+## 1.5.0
+
+- 小程序打开或回到前台时读取最新已发布公告；点击「我已知晓」后，同一设备不再重复提示，直到发布新的公告。
+- 公告支持预定发布时间与到期时间，纯文本展示；断网或公告不可用时不影响记账。
+- 会员入口与新购买、自定义插屏及页面广告已停用。已有订单和权益记录保留；后台智能广告由微信平台管理，当前不提供会员免广告购买。
+- 发布步骤、字段与确认记录规则见[公告发布指南](docs/announcements.md)。
 
 <a name="v141"></a>
 ## 1.4.1
@@ -223,7 +231,7 @@ node scripts/check-mp-quality.cjs dist/dev/mp-weixin
 
 任务每次最多处理 20 个到期项目，事务成功后推进 nextDate，积压任务在后续触发继续处理。并发任务和客户端手动补记使用相同的周期标记，写入与预算相关计数保持原子性。大量项目时应监控执行时间、失败日志和积压，并相应扩大处理能力。
 
-五个集合均仅管理员可读写：xq_books 保存账本、group_ 群组和 rule_ 定期项目；xq_users 保存用户资料与会员权益，兼容迁移并保留 xq_books 中的旧 profile_ 记录；xq_orders 保存购买及权益发放记录；xq_entries 保存账单；xq_requests 保存会话、幂等回执、invite_ 邀请和 cycle_ 周期标记。不能随意删除 cycle_ 文档，否则会破坏去重语义。定期查询建议为 xq_books 建立 type、active、nextDate 升序复合索引；按账本校验可再增加 scope 字段。现有个人账本 ID 不变，旧账单保持可读。
+业务数据的五个集合均仅管理员可读写：xq_books 保存账本、group_ 群组和 rule_ 定期项目；xq_users 保存用户资料与会员权益，兼容迁移并保留 xq_books 中的旧 profile_ 记录；xq_orders 保存购买及权益发放记录；xq_entries 保存账单；xq_requests 保存会话、幂等回执、invite_ 邀请和 cycle_ 周期标记。不能随意删除 cycle_ 文档，否则会破坏去重语义。定期查询建议为 xq_books 建立 type、active、nextDate 升序复合索引；按账本校验可再增加 scope 字段。现有个人账本 ID 不变，旧账单保持可读。
 
 头像由客户端压缩后交给已登录云函数上传，仅接受 PNG/JPEG、最大约 200KB；存储路径由服务端按账号生成，返回受限时效的预览地址。更换头像保留旧文件以支持历史账单，不要批量删除 avatars 目录。资料与头像目前不包含自动内容审核，公开发布前应结合使用范围配置必要的审核流程。
 
@@ -301,4 +309,4 @@ Electron 45 开发与打包需要 Node.js 22.12 或更高版本。桌面窗口�
 
 电脑扫码联调时，先上传包含 `pages/desktop-login/index` 的小程序代码并设为体验版，在本机 `.env.local` 设置 `XQ_MINI_ENV=trial`，运行 `pnpm build:desktop-gateway` 后重新部署网关。正式发布后改为 `release` 并重新构建部署。若云端已有同名环境变量，它会优先于本地生成的配置。正式版登录码会校验页面存在；开发／体验版按对应版本生成，不依赖正式版中是否已有该页面。网关只返回微信接口错误的阶段与数字错误码，不返回原始错误文本、访问令牌或密钥。
 
-首页支持进入时展示一次插屏广告；仅在账号权益确认且无有效月卡时展示，广告失败不影响记账。配置 `XQ_AD_INTERSTITIAL_UNIT_ID`，关闭后台智能广告后使用 `managed` 模式。
+自定义广告当前停用；相关广告位配置保留，后台智能广告由微信平台管理。恢复会员免广告前需先关闭智能广告，并重新验证权益与广告控制。

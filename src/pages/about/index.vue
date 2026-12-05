@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SessionNotice from '@/components/SessionNotice.vue'
-import MembershipCard from '@/components/MembershipCard.vue'
-import LedgerAd from '@/components/LedgerAd.vue'
+// import MembershipCard from '@/components/MembershipCard.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import { AD_ABOUT_UNIT_ID } from '@/config/ads'
 import { APP_VERSION } from '@/config/version'
 import { useNavigationIcons } from '@/services/navigation'
@@ -67,7 +67,7 @@ async function chooseBook(e: any) {
           <button v-else class="text-btn profile-action" @tap="toLogin">登录 ›</button>
         </view>
       </view>
-      <MembershipCard />
+      <!-- 会员入口暂时停用：<MembershipCard /> -->
       <view class="card account-card">
         <view class="row">
           <text class="section heading">{{ currentBookName }}</text>
@@ -98,7 +98,7 @@ async function chooseBook(e: any) {
         </view>
       </view>
       <button v-if="authenticated" class="secondary logout" @tap="logout">退出登录</button>
-      <LedgerAd :unit-id="AD_ABOUT_UNIT_ID" />
+      <!-- 自定义广告暂时停用：<LedgerAd :unit-id="AD_ABOUT_UNIT_ID" /> -->
       <view class="version">小青账本 · {{ APP_VERSION }}</view>
     </view>
   </template>

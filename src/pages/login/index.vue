@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { onShow, onLoad } from '@dcloudio/uni-app'
 import { authStatus, authError, login, ensureSession, browseReady } from '@/services/auth'
@@ -48,7 +48,7 @@ onShow(async () => {
       </button>
       <view v-if="authError" class="error">{{ authError }}</view>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

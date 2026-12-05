@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { ensureSession } from '@/services/auth'
 import { ref, computed, watch } from 'vue'
@@ -195,7 +195,7 @@ async function leave() {
       <input v-model="name" class="input" maxlength="24" placeholder="群组名称" />
       <button class="secondary book" :disabled="busy" @tap="create">创建并切换</button>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

@@ -1,5 +1,6 @@
 const { createFeatures, isAdmin, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
 const crypto = require('node:crypto')
+const { latestAnnouncement } = require('./announcements')
 const { createMembership } = require('./membership')
 const {
   emptyState,
@@ -82,6 +83,8 @@ function createHandler(db, services = {}, desktopOwner = null) {
         fail('AUTH', '请从小青账本微信小程序访问')
       if (desktopOwner && !/^[a-f0-9]{64}$/.test(desktopOwner)) fail('AUTH', '电脑会话无效')
       const owner = desktopOwner || hash(context.APPID + ':' + context.OPENID)
+      if (event?.action === 'announcementLatest')
+        return { ok: true, announcement: await latestAnnouncement(db) }
       const scope = event.bookId || owner
       if (scope !== owner && !/^group_[a-f0-9]{32}$/.test(scope)) fail('VALIDATION', '账本标识无效')
       const bookRef = db.collection(COLLECTIONS.books).doc(scope)
@@ -123,7 +126,10 @@ function createHandler(db, services = {}, desktopOwner = null) {
       if (action === 'session') return { ok: true, accountId: owner, expiresAt: session.expiresAt }
       if (['membershipStatus', 'membershipCreateOrder', 'membershipOrder', 'membershipOrders'].includes(action)) {
         if (event.accountId !== owner) fail('AUTH', '微信身份发生变化，请重新打开小程序')
+        // 暂停新购买；保留历史订单查询、权益及支付通知处理。
+        if (action === 'membershipCreateOrder') fail('UNAVAILABLE', '会员功能暂未开放')
         const result = await membership.handle(event, owner, desktopOwner ? null : context)
+        if (action === 'membershipStatus') { result.paymentAvailable = false; result.iosPaymentAvailable = false }
         return { ok: true, accountId: owner, ...result }
       }
       if (

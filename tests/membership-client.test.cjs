@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const ts = require('typescript')
 const vue = require('vue')
-function fixture() {
+function fixture(enabled = true) {
   const listeners = { reset: [], ready: [], foreground: [] }, storage = new Map(), calls = []
   const currentUser = vue.ref({ accountId: 'a'.repeat(64) }), authenticated = vue.ref(true)
   let paid = false, statusReply, handler, payOutcome = 'success', loginCalls = 0, payCalls = 0
@@ -49,6 +49,7 @@ function fixture() {
       if (name === './auth') return auth
       if (name === './cloud-transport') return { cloudEnabled: true }
       if (name === '@/config/cloud') return { CLOUD_ENV: 'test' }
+      if (name === '@/config/features') return { MEMBERSHIP_ENABLED: enabled } // Exercise retained payment implementation.
       if (name === '@/config/ads') return { hasConfiguredAds: true }
       throw Error(name)
     }, uni, wx, console, Date, Math, JSON, Map, Error, Promise,
@@ -62,6 +63,11 @@ function fixture() {
   }
 }
 ;(async () => {
+  const paused = fixture(false)
+  await paused.api.refreshMembership()
+  assert.equal(paused.api.canPurchase.value, false)
+  await assert.rejects(paused.api.purchaseMembership(), /会员功能暂未开放/)
+  assert.equal(paused.payCalls(), 0)
   const f = fixture(), s = f.api
   assert.equal(s.shouldShowAds.value, false, 'unverified users never flash ads')
   await s.refreshMembership()

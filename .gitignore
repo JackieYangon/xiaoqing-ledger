@@ -35,3 +35,5 @@ Thumbs.db
 /cloudfunctions/payment-notify/membership.js
 /cloudfunctions/payment-notify/payment.js
 /cloudfunctions/payment-notify/local-config.json
+
+/cloudfunctions/desktop-gateway/announcements.js

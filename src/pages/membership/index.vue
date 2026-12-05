@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+import { MEMBERSHIP_ENABLED } from '@/config/features'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SessionNotice from '@/components/SessionNotice.vue'
@@ -21,6 +22,7 @@ async function run(fn: () => Promise<void>) {
   finally { busy.value = false }
 }
 async function reload() {
+  if (!MEMBERSHIP_ENABLED) return
   await run(async () => {
     if (!(await ensureSession())) return
     await refreshMembership()
@@ -43,7 +45,8 @@ onShow(reload)
 </script>
 <template>
   <SessionNotice />
-  <view class="page membership-page">
+  <view v-if="!MEMBERSHIP_ENABLED" class="page"><view class="card">会员功能暂未开放</view></view>
+  <view v-else class="page membership-page">
     <view class="title">免广告月卡</view>
     <view class="membership-hero">
       <view class="eyebrow">小青账本 · 个人权益</view>
@@ -101,7 +104,7 @@ onShow(reload)
       <view class="muted small support-note">请在微信小程序中联系小青账本客服。</view>
       <!-- #endif -->
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

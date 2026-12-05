@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { ensureSession } from '@/services/auth'
 import { ref } from 'vue'
@@ -98,7 +98,7 @@ async function save() {
         保存后用于个人及群组记账人展示。
       </view>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

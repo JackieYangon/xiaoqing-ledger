@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { AD_MODE, AD_CUSTOM_UNIT_ID } from '@/config/ads'
+import { CUSTOM_ADS_ENABLED } from '@/config/features'
 import { shouldShowAds } from '@/services/membership'
 const props = withDefaults(defineProps<{ unitId?: string }>(), { unitId: '' })
 const failed = ref(false)
@@ -9,7 +10,7 @@ function openMembership() { uni.navigateTo({ url: '/pages/membership/index' }) }
 </script>
 <template>
   <!-- #ifdef MP-WEIXIN -->
-  <view v-if="AD_MODE === 'managed' && (AD_CUSTOM_UNIT_ID || unitId) && shouldShowAds && !failed" class="ledger-ad">
+  <view v-if="CUSTOM_ADS_ENABLED && AD_MODE === 'managed' && (AD_CUSTOM_UNIT_ID || unitId) && shouldShowAds && !failed" class="ledger-ad">
     <view class="ad-heading">
       <text>广告</text>
       <button class="text-btn" @tap="openMembership">免广告 ›</button>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useStartupInterstitial } from '@/services/interstitial'
-useStartupInterstitial()
+// import { useStartupInterstitial } from '@/services/interstitial'
+// useStartupInterstitial()
 import SessionNotice from '@/components/SessionNotice.vue'
-import MembershipCard from '@/components/MembershipCard.vue'
-import LedgerAd from '@/components/LedgerAd.vue'
+// import MembershipCard from '@/components/MembershipCard.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import { AD_HOME_UNIT_ID } from '@/config/ads'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
@@ -96,7 +96,7 @@ onShow(refresh)
           </view>
         </view>
       </view>
-      <MembershipCard />
+      <!-- 会员入口暂时停用：<MembershipCard /> -->
       <button class="primary add" @tap="openEntry()"><text class="add-symbol">＋</text>记一笔</button>
       <view class="card budget-card" @tap="navigate('budget')">
         <view class="row">
@@ -146,7 +146,7 @@ onShow(refresh)
         </view>
         <BillList :items="recent" :hidden="state.hideAmounts" />
       </view>
-      <LedgerAd :unit-id="AD_HOME_UNIT_ID" />
+      <!-- 自定义广告暂时停用：<LedgerAd :unit-id="AD_HOME_UNIT_ID" /> -->
       <view v-if="authenticated" class="sync-status" @tap="navigate('sync')"><text class="status-dot" />{{ storageLabel }} ›</view>
     </view>
   </template>

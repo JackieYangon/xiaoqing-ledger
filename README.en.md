@@ -3,7 +3,7 @@
 <p align="center"><b>Record daily spending. Keep your books in sync.</b><br />A WeChat bookkeeping mini program built with uni-app, Vue 3 and TypeScript.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/releases/v1.0.5.md">v1.0.5 release notes</a></p>
 <p align="center">
-  <a href="#v141"><img src="https://img.shields.io/badge/version-1.4.1-237859?style=flat-square" alt="Version 1.4.1" /></a>
+  <a href="#v150"><img src="https://img.shields.io/badge/version-1.5.0-237859?style=flat-square" alt="Version 1.5.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">Screenshots</a> · <a href="#demo">Live demo GIF</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#deploying-cloud-development">Cloud deployment</a></p>
-<p align="center">Version 1.4.1 · Ad-free pass · Group administrators</p>
+<p align="center">Version 1.5.0 · Announcements · Group administrators</p>
 
 <a name="screenshots"></a>
 <h2 align="center">A look inside</h2>
@@ -44,6 +44,14 @@ The interface is in Simplified Chinese; this README provides English setup and u
 ---
 
 **Latest Windows download: 1.0.5.** [Download the Windows x64 installer, quickstart and SHA-256 checksums](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5), or read the [release notes](docs/releases/v1.0.5.md). The installer is unsigned. Access to the trial mini program requires trial membership.
+
+<a name="v150"></a>
+## 1.5.0
+
+- The latest published announcement is checked when the mini program opens or returns to the foreground. After acknowledgement it stays dismissed on that device until a new announcement is published.
+- Scheduled publication, expiry and plain text are supported. Unavailable announcements never block bookkeeping.
+- Membership entry points and new purchases, startup interstitials and code-managed page ads are disabled. Existing orders and entitlement records are retained. Platform-managed smart ads are outside membership control; ad-free passes are not currently sold.
+- See the [announcement publishing guide](docs/announcements.en.md) for fields and acknowledgement behavior.
 
 <a name="v141"></a>
 ## 1.4.1
@@ -258,4 +266,4 @@ Original project code is licensed under [MIT](LICENSE). Preserve its copyright a
 
 Third-party dependencies retain their own licenses: the direct uni-app packages use Apache-2.0; Vue, vue-i18n and wx-server-sdk use MIT. Preserve their applicable notices and license texts when distributing third-party code. Neither this license nor public source availability grants access to user data.
 
-Home supports one interstitial per app launch after verifying a signed-in account has no active pass. Configure `XQ_AD_INTERSTITIAL_UNIT_ID` and use managed mode after disabling platform smart ads. Ad failures do not interrupt bookkeeping.
+Code-managed ads are currently disabled. Existing placement configuration is retained; smart ads are managed in the platform console. Disable smart ads and verify entitlement handling before restoring ad-free membership.

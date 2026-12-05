@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { ensureSession } from '@/services/auth'
 import { ref, computed, watch } from 'vue'
@@ -214,7 +214,7 @@ function record(rule: any) {
         创建定期项目
       </button>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

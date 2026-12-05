@@ -1,3 +1,4 @@
+import { MEMBERSHIP_ENABLED } from '@/config/features'
 import { computed, ref, watch } from 'vue'
 import {
   authenticated, authenticatedCall, currentUser, ensureSession,
@@ -40,9 +41,10 @@ export const paymentSupported = computed(() => {
   return false
   // #endif
 })
-export const canPurchase = computed(() => authenticated.value && membershipReady.value &&
+export const canPurchase = computed(() => MEMBERSHIP_ENABLED && authenticated.value && membershipReady.value &&
   configuredPayment.value && hasConfiguredAds && paymentSupported.value && (!isIOS.value || configuredIOS.value))
 export const purchaseUnavailableReason = computed(() => {
+  if (!MEMBERSHIP_ENABLED) return '会员功能暂未开放'
   if (!cloudEnabled) return '请在微信小程序中开通免广告月卡'
   if (!authenticated.value) return '登录后即可查看和购买免广告权益'
   if (!membershipReady.value) return membershipError.value || '正在确认会员权益'

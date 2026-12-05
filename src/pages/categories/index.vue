@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { browseReady } from '@/services/auth'
 import GuestNotice from '@/components/GuestNotice.vue'
@@ -101,7 +101,7 @@ function edit(value: string) {
         <button class="primary" :disabled="busy || syncBusy" @tap="remove">确认删除</button>
       </view>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

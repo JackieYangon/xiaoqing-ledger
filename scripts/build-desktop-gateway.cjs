@@ -6,6 +6,7 @@ const target = 'cloudfunctions/desktop-gateway'
 fs.mkdirSync(target, { recursive: true })
 for (const file of [
   'handler.js',
+  'announcements.js',
   'features.js',
   'users.js',
   'membership.js',

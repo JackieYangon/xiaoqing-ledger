@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
@@ -70,7 +70,7 @@ async function decide(decision: 'approve' | 'deny') {
         <button class="secondary action" @tap="goHome">返回首页</button>
       </template>
     </view>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

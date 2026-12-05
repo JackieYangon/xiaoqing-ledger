@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LedgerAd from '@/components/LedgerAd.vue'
+// import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
@@ -269,7 +269,7 @@ watch(currentBookId, () => {
       <BillList :items="group.entries" />
     </view>
     </template>
-    <LedgerAd />
+    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
   </template>
 </template>

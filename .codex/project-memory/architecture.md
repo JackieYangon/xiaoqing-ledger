@@ -55,3 +55,10 @@
 - **代码已实现，2026-12-05**：全部页面复用LedgerAd，XQ_AD_CUSTOM_UNIT_ID指定原生模板ad-custom，优先于旧Banner；统一shouldShowAds会员门控，错误/关闭时折叠，广告在页面内容末尾自然滚动。
 
 - **代码已实现，2026-12-05**：会员公共request显式传当前accountId；authenticatedCall负责token与返回账号验证，ledger验证accountId与可信owner一致。测试模拟认证层时保留会员分支这一输入约束，避免把缺字段的请求误判为有效。
+
+## 当前公告与功能暂停（2026-12-05）
+
+- src/config/features.ts关闭会员购买和全部自定义广告，App及页面挂载已注释；历史会员模块保留，ledger handler在身份验证后拦截新订单。后台智能广告不经过会员门控；之前的代码广告方案保留但不运行。
+- cloudfunctions/ledger/announcements.js从xq_announcements按status、publishedAt、_id查询最新已发布项，仅输出id/title/content/publishedAt。数据库仅管理员写入；handler的announcementLatest在可信微信身份检查后、账本登录检查前处理，不需要访问用户/账单数据。
+- src/core/announcements.ts协调前台、页面就绪、并发检查和确认；src/services/announcements.ts负责云调用、原生showModal以及设备本地确认记录。不开启前台轮询；任何失败都不清理旧数据。不存在跨设备已读同步。
+- desktop-gateway构建复制announcements.js；公告与暂停购买需更新ledger和desktop-gateway，payment-notify保持已有通知功能。
