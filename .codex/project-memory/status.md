@@ -119,11 +119,9 @@
 
 ## 云端部署准备（2026-12-05）
 
-- **用户授权**：继续完成集合、支付参数与云函数部署，小程序上传除外；用户确认仅开通虚拟支付，尚未创建商品及配置参数。
-- **实际观察**：开发者工具已登录，配置环境能查询，ledger显示Active、Nodejs16.13；函数列表包含既有ledger和desktop-gateway，尚无payment-notify。两次尝试部署payment-notify均返回ResourceNotFound.Namespace，未将CLI退出码0误判为部署成功。用户确认控制台能打开且可新建函数，但尚未观察到远端新函数。
-- **准备与验证**：已重新生成ledger、desktop-gateway、payment-notify部署代码，membership测试通过。桌面与浏览器自动化因runner pipe-in连接超时不可用。未覆盖既有业务函数，以免在新集合尚未核验时影响现有账号访问。
-- **尚未完成**：xq_users/xq_orders创建及权限/索引核验、三个函数部署、支付商品与密钥/通知配置、回调地址及真机业务验证。购买仍关闭；未上传小程序，部署标识和密钥不记录。
-
-- **后续核验，2026-12-05**：用户回复已部署；远端payment-notify已Active（Nodejs20.19），但下载仅index.js，不包含createNotifyHandler或notify.js，不能视为支付代码已部署。尝试更新既有函数仍报ResourceNotFound.Namespace。已准备被忽略的work/cloud-deploy/payment-notify.zip，根目录包含7个源码/配置文件，需控制台安装package.json依赖；新集合及权限状态仍待用户明确。
-
-- **上传后实际核验，2026-12-05**：用户完成payment-notify代码上传后，重新下载三个函数到独立work/cloud-audit目录。payment-notify的index.js、users.js、membership.js、payment.js、notify.js、package.json均与本地SHA256一致，替代此前仅有初始index.js的状态。ledger和desktop-gateway仍缺users.js、membership.js、payment.js，index.js及handler.js与本地不一致，尚未更新会员版本。用户确认两个集合已创建，但权限与索引尚未独立验证。支付商品、服务端参数及通知接入仍未完成；代码一致不等于支付联调通过。
+- **用户授权**：完成集合、支付参数与云函数部署，小程序上传除外；用户此前确认仅开通虚拟支付，尚未创建商品及配置参数。
+- **用户确认**：xq_users和xq_orders已创建；集合权限和索引尚未独立核验。
+- **实际核验**：用户手动上传后，分别下载三个云函数至被忽略的work/cloud-audit目录。payment-notify的index.js、users.js、membership.js、payment.js、notify.js、package.json均与本地SHA256一致；随后ledger全部12个本地部署文件、desktop-gateway全部11个本地部署文件均与远端SHA256一致。三个函数的代码部署已完成，不再处于缺会员模块状态。
+- **工具限制与历史排查**：开发者工具CLI可查询、下载；创建和更新payment-notify均曾报ResourceNotFound.Namespace，退出码0不能代表部署成功。桌面和浏览器自动化曾因runner pipe-in连接超时不可用，因此用户通过开发者工具完成代码上传。此前payment-notify只有初始index.js、两个业务函数缺会员模块的状态已被本次下载核验替代。
+- **验证边界**：文件一致不代表运行时依赖、数据库权限、触发器实际运行或支付业务联调通过。ledger/config.json已与远端一致，尚未独立确认定时触发器已启用。
+- **尚未完成**：支付商品、服务端参数、独立HTTPS通知地址及微信消息推送配置、数据库权限/索引核验、真实设备支付及免广告联调。购买保持关闭；未上传小程序。部署标识、密钥与用户数据不记录。
