@@ -115,10 +115,19 @@ assert.equal(repo.read().budgets['2026-11'], undefined)
 assert.throws(() => repo.setBudget('2026-13', { total: 100, categories: {} }))
 assert.throws(() => repo.setBudget('2026-11', { total: -1, categories: {} }))
 assert.throws(() => repo.setBudget('2026-11', { total: 100, categories: { 餐饮: 0 } }))
-assert.equal(budgetProgress(100, 120).over, true)
-assert.equal(budgetProgress(100, 120).remaining, -20)
-assert.equal(budgetProgress(100, 120).percent, 100)
-assert.equal(budgetProgress(0, 120).over, false)
+for (const [spent, remaining, percent, fillPercent, over] of [
+  [9950, 50, 99.5, 99.5, false],
+  [10000, 0, 100, 100, false],
+  [10001, -1, 100.01, 100, true],
+  [12000, -2000, 120, 100, true],
+  [25000, -15000, 250, 100, true],
+]) {
+  assert.deepEqual({ ...budgetProgress(10000, spent) }, { remaining, percent, fillPercent, over })
+}
+const unlimited = budgetProgress(0, 120)
+assert.equal(unlimited.over, false)
+assert.equal(unlimited.percent, 0)
+assert.equal(unlimited.fillPercent, 0)
 repo.addCategory('expense', '咖啡')
 assert.equal(categoryOptions(repo.read(), 'expense').includes('咖啡'), true)
 assert.throws(() => repo.addCategory('expense', '咖啡'))

@@ -32,6 +32,18 @@ const month = computed(() => today().slice(0, 7)),
   recent = computed(() => entries.value.slice(0, 5)),
   budget = computed(() => state.value.budgets[month.value])
 const progress = computed(() => budgetProgress(budget.value?.total || 0, total.value.expense))
+const budgetBalance = computed(() =>
+  budget.value?.total ? '剩余 ¥ ' + display(progress.value.remaining) : '设置预算 ›',
+)
+const budgetNote = computed(() => {
+  const limit = budget.value?.total
+  if (!limit) return ''
+  if (state.value.hideAmounts) return '¥ ••••'
+  // 每多支出一分，使用率增加 100 / limit 个百分点；保留足够的小数位并省略尾零。
+  const digits = Math.max(2, Math.ceil(Math.log10(limit / 100)))
+  const percent = Number(progress.value.percent.toFixed(digits))
+  return `总预算 ¥ ${money(limit)} · 已用 ${percent}%`
+})
 const categoryWarnings = computed(() =>
   Object.entries(budget.value?.categories || {})
     .map(([name, limit]) => ({
@@ -102,31 +114,17 @@ onShow(refresh)
         <view class="row">
           <text class="budget-title">本月预算</text>
           <text class="small" :class="{ warning: progress.over }">
-            {{
-              budget?.total
-                ? (progress.over ? '已超支 ¥ ' : '剩余 ¥ ') + display(Math.abs(progress.remaining))
-                : '设置预算 ›'
-            }}
+            {{ budgetBalance }}
           </text>
         </view>
         <view v-if="budget?.total" class="progress-track">
           <view
             class="progress-fill"
             :class="{ over: progress.over }"
-            :style="{ width: progress.percent + '%' }"
+            :style="{ width: progress.fillPercent + '%' }"
           />
         </view>
-        <view v-if="budget?.total" class="muted small budget-note">
-          {{
-            state.hideAmounts
-              ? '¥ ••••'
-              : '总预算 ¥ ' +
-                money(budget.total) +
-                ' · 已用 ' +
-                Math.round((total.expense / budget.total) * 100) +
-                '%'
-          }}
-        </view>
+        <view v-if="budget?.total" class="muted small budget-note">{{ budgetNote }}</view>
         <view v-if="categoryWarnings.length" class="warning small budget-note">
           {{ categoryWarnings.map((e) => e.name).join('、') }}分类已超支
         </view>

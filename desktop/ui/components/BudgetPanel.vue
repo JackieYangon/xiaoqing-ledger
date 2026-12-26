@@ -87,7 +87,7 @@ function spent(name) { return props.state.entries.filter(e => e.kind === 'expens
       <div><span>每天可用</span><strong>{{ pace.dailyAllowance === null ? '—' : '¥ ' + money(pace.dailyAllowance) }}</strong></div>
     </div>
     <p v-if="pace" class="muted small">{{ pace.phase === 'past' ? '本月已结束。' : pace.phase === 'future' ? '按该月全部天数分配预算。' : '每天可用按剩余预算与剩余天数计算，不代表实际可用余额。' }}</p>
-    <div v-if="saved?.total" class="progress-track"><div class="progress-fill" :class="{ over: progress.over }" :style="{ width: progress.percent + '%' }" /></div>
+    <div v-if="saved?.total" class="progress-track"><div class="progress-fill" :class="{ over: progress.over }" :style="{ width: progress.fillPercent + '%' }" /></div>
     <div class="filter-grid">
       <label>月度总预算（元）<input v-model="totalInput" :disabled="!canManage || busy" inputmode="decimal" placeholder="不设限" /></label>
     </div>

@@ -194,7 +194,7 @@ function spent(name: string) {
           <view
             class="progress-fill"
             :class="{ over: progress.over }"
-            :style="{ width: progress.percent + '%' }"
+            :style="{ width: progress.fillPercent + '%' }"
           />
         </view>
         <view v-if="pace.hasBudget && pace.phase !== 'past'" class="pace">

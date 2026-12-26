@@ -128,6 +128,37 @@ function setupPage(filename, env, props = {}, globals = {}) {
 }
 const settle = async () => { await vue.nextTick(); await Promise.resolve(); await vue.nextTick() }
 
+function checkHomeBudget() {
+  const initial = fixture()
+  initial.entries = [
+    entry('previous', '2026-09-30', 500),
+    entry('salary', '2026-10-01', 500000, { kind: 'income', category: '工资' }),
+    entry('spent', '2026-10-28', 100000),
+  ]
+  initial.budgets['2026-10'].total = 100000
+  const env = environment(initial)
+  const mounted = setupPage('src/pages/home/index.vue', env)
+  const { page } = mounted
+  const state = env.service.state.value
+  assert.equal(page.budgetBalance.value, '剩余 ¥ 0.00')
+  assert.equal(page.budgetNote.value, '总预算 ¥ 1000.00 · 已用 100%')
+  state.entries.push(entry('extra', '2026-10-28', 1))
+  assert.equal(page.budgetBalance.value, '剩余 ¥ -0.01')
+  assert.equal(page.budgetNote.value, '总预算 ¥ 1000.00 · 已用 100.001%')
+  state.entries.push(entry('more', '2026-10-28', 24999))
+  assert.equal(page.budgetBalance.value, '剩余 ¥ -250.00')
+  assert.equal(page.budgetNote.value, '总预算 ¥ 1000.00 · 已用 125%')
+  assert.equal(page.progress.value.fillPercent, 100)
+  state.hideAmounts = true
+  assert.equal(page.budgetBalance.value, '剩余 ¥ ••••')
+  assert.equal(page.budgetNote.value, '¥ ••••')
+  state.hideAmounts = false
+  state.budgets['2026-10'].total = 0
+  assert.equal(page.budgetBalance.value, '设置预算 ›')
+  assert.equal(page.budgetNote.value, '')
+  mounted.stop()
+}
+
 async function checkMiniBudget() {
   const env = environment()
   const mounted = setupPage('src/pages/budget/index.vue', env)
@@ -410,6 +441,7 @@ async function checkDesktopBudget() {
   assert.equal(chart.page.selected.value, undefined)
   assert.equal(chart.page.lines.value.length, 0)
   chart.stop()
+  checkHomeBudget()
   await checkMiniBudget()
   await checkMiniRecordsAndStats()
   await checkDesktopBudget()

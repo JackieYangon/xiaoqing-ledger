@@ -1,5 +1,6 @@
 import {
   MAX_CENTS,
+  budgetProgress,
   inMonth,
   monthDays,
   parseMoney,
@@ -208,13 +209,13 @@ export function budgetUsage(
     const addRow = (rowKey: string, name: string, category: string, limit: number, spent: number) => {
       // 零总预算表示未设限；仅展示真实设置的正数限额，避免零除和虚假超支。
       if (limit <= 0) return
-      const percent = (spent / limit) * 100
+      const { remaining, percent, fillPercent } = budgetProgress(limit, spent)
       rows.push({
         key: rowKey, name, category, limit, spent,
-        remaining: Math.max(0, limit - spent),
-        overage: Math.max(0, spent - limit),
+        remaining: Math.max(0, remaining),
+        overage: Math.max(0, -remaining),
         percent,
-        fillPercent: Math.min(100, percent),
+        fillPercent,
       })
     }
     addRow('total', '总预算', '', budget.total, amounts?.total || 0)

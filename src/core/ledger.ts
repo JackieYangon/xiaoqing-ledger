@@ -155,9 +155,11 @@ export function categoryTotals(entries: Entry[], kind: Kind) {
   })).sort((a, b) => b.cents - a.cents)
 }
 export function budgetProgress(budget: number, spent: number) {
+  const percent = budget > 0 ? (spent * 100) / budget : 0
   return {
     remaining: budget - spent,
-    percent: budget ? Math.min(100, Math.round((spent / budget) * 100)) : 0,
+    percent,
+    fillPercent: Math.min(100, percent),
     over: budget > 0 && spent > budget,
   }
 }
