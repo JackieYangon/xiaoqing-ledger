@@ -2,40 +2,42 @@
 
 [简体中文](membership.md) · [README](../README.en.md)
 
-## Advertising in v1.6.0
+## Advertising in v1.6.1
 
-The 21 scenarios include 10 [native template](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html) placements, 10 [banner](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/banner-ad.html) placements and one optional splash ad managed by WeChat.
+The app supports 20 in-page [native template ads](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html) and one optional splash ad managed by WeChat.
 
 1. The default `XQ_AD_MODE=smart` keeps code-managed in-page ads off. Disable smart ads in the WeChat console before switching modes to prevent overlap.
-2. Create ad units in the WeChat console using the formats available to your account. In your untracked `.env.local`, set `XQ_AD_MODE=managed` and enter the corresponding `adunit-` IDs in the order shown in [`.env.example`](../.env.example). Empty slots stay hidden. Legacy IDs do not populate the new slots.
+2. Manage placements under Native Template Ads in the WeChat console. Keep existing native template IDs and create only the missing units listed below. In your untracked `.env.local`, set `XQ_AD_MODE=managed` and enter the corresponding `adunit-` IDs in the order shown in [`.env.example`](../.env.example). Empty slots stay hidden. Legacy IDs do not populate the new slots.
 3. Run `pnpm setup:local` and `pnpm build:mp-weixin`. Switch ledgers and views on a real device to check placement. Keep `.env.local` and generated `src/config/ads.local.ts` out of Git.
 
 ### In-page placements
 
 Each of the eight pages displays at most one ad. It scrolls with the content, and the app does not auto-refresh it. Ads load only after the server confirms that a signed-in account has no active pass. Guests and accounts with pending or failed checks see no in-page ads. The entry editor, sign-in, desktop sign-in confirmation, profile editor, backup, cloud sync and ad-free pass pages have no in-page placements.
 
-| # | View | Suggested format | Environment variable |
+Use an in-feed template for the four Records views and a compact horizontal image-and-text template for the other 16 views. Choose from the templates available to your account. The suggested names below match the Chinese setup guide.
+
+| # | View | Suggested ad unit name | Environment variable |
 | --- | --- | --- | --- |
-| 1 | Home · personal ledger | Native · horizontal image and text | `XQ_AD_HOME_PERSONAL_UNIT_ID` |
-| 2 | Home · group ledger | Native · horizontal image and text | `XQ_AD_HOME_GROUP_UNIT_ID` |
-| 3 | Records · month | Native · in-feed | `XQ_AD_RECORDS_MONTH_UNIT_ID` |
-| 4 | Records · custom range | Native · in-feed | `XQ_AD_RECORDS_RANGE_UNIT_ID` |
-| 5 | Records · all dates | Native · in-feed | `XQ_AD_RECORDS_ALL_UNIT_ID` |
-| 6 | Records · calendar | Native · in-feed | `XQ_AD_RECORDS_CALENDAR_UNIT_ID` |
-| 7 | Statistics · monthly expenses | Native · horizontal image and text | `XQ_AD_STATS_MONTH_EXPENSE_UNIT_ID` |
-| 8 | Statistics · monthly income | Native · horizontal image and text | `XQ_AD_STATS_MONTH_INCOME_UNIT_ID` |
-| 9 | Statistics · yearly expenses | Native · horizontal image and text | `XQ_AD_STATS_YEAR_EXPENSE_UNIT_ID` |
-| 10 | Statistics · yearly income | Native · horizontal image and text | `XQ_AD_STATS_YEAR_INCOME_UNIT_ID` |
-| 11 | My · personal ledger | Banner | `XQ_AD_ABOUT_PERSONAL_UNIT_ID` |
-| 12 | My · group ledger | Banner | `XQ_AD_ABOUT_GROUP_UNIT_ID` |
-| 13 | Budget · personal ledger | Banner | `XQ_AD_BUDGET_PERSONAL_UNIT_ID` |
-| 14 | Budget · group ledger | Banner | `XQ_AD_BUDGET_GROUP_UNIT_ID` |
-| 15 | Categories · expenses | Banner | `XQ_AD_CATEGORIES_EXPENSE_UNIT_ID` |
-| 16 | Categories · income | Banner | `XQ_AD_CATEGORIES_INCOME_UNIT_ID` |
-| 17 | Groups · personal ledger selected | Banner | `XQ_AD_GROUPS_PERSONAL_UNIT_ID` |
-| 18 | Groups · group ledger selected | Banner | `XQ_AD_GROUPS_GROUP_UNIT_ID` |
-| 19 | Recurring entries · monthly | Banner | `XQ_AD_RECURRING_MONTHLY_UNIT_ID` |
-| 20 | Recurring entries · weekly | Banner | `XQ_AD_RECURRING_WEEKLY_UNIT_ID` |
+| 1 | Home · personal ledger | 首页-个人账本-横版图文 | `XQ_AD_HOME_PERSONAL_UNIT_ID` |
+| 2 | Home · group ledger | 首页-群组账本-横版图文 | `XQ_AD_HOME_GROUP_UNIT_ID` |
+| 3 | Records · month | 账单-按月查询-信息流 | `XQ_AD_RECORDS_MONTH_UNIT_ID` |
+| 4 | Records · custom range | 账单-自选日期-信息流 | `XQ_AD_RECORDS_RANGE_UNIT_ID` |
+| 5 | Records · all dates | 账单-全部记录-信息流 | `XQ_AD_RECORDS_ALL_UNIT_ID` |
+| 6 | Records · calendar | 账单-日历视图-信息流 | `XQ_AD_RECORDS_CALENDAR_UNIT_ID` |
+| 7 | Statistics · monthly expenses | 统计-月支出-横版图文 | `XQ_AD_STATS_MONTH_EXPENSE_UNIT_ID` |
+| 8 | Statistics · monthly income | 统计-月收入-横版图文 | `XQ_AD_STATS_MONTH_INCOME_UNIT_ID` |
+| 9 | Statistics · yearly expenses | 统计-年支出-横版图文 | `XQ_AD_STATS_YEAR_EXPENSE_UNIT_ID` |
+| 10 | Statistics · yearly income | 统计-年收入-横版图文 | `XQ_AD_STATS_YEAR_INCOME_UNIT_ID` |
+| 11 | My · personal ledger | 我的-个人账本-横版图文 | `XQ_AD_ABOUT_PERSONAL_UNIT_ID` |
+| 12 | My · group ledger | 我的-群组账本-横版图文 | `XQ_AD_ABOUT_GROUP_UNIT_ID` |
+| 13 | Budget · personal ledger | 预算-个人账本-横版图文 | `XQ_AD_BUDGET_PERSONAL_UNIT_ID` |
+| 14 | Budget · group ledger | 预算-群组账本-横版图文 | `XQ_AD_BUDGET_GROUP_UNIT_ID` |
+| 15 | Categories · expenses | 分类-支出-横版图文 | `XQ_AD_CATEGORIES_EXPENSE_UNIT_ID` |
+| 16 | Categories · income | 分类-收入-横版图文 | `XQ_AD_CATEGORIES_INCOME_UNIT_ID` |
+| 17 | Groups · personal ledger selected | 群组-个人账本-横版图文 | `XQ_AD_GROUPS_PERSONAL_UNIT_ID` |
+| 18 | Groups · group ledger selected | 群组-群组账本-横版图文 | `XQ_AD_GROUPS_GROUP_UNIT_ID` |
+| 19 | Recurring entries · monthly | 定期记账-每月-横版图文 | `XQ_AD_RECURRING_MONTHLY_UNIT_ID` |
+| 20 | Recurring entries · weekly | 定期记账-每周-横版图文 | `XQ_AD_RECURRING_WEEKLY_UNIT_ID` |
 
 ### Scenario 21 · WeChat splash ad
 

@@ -2,40 +2,42 @@
 
 [English](membership.en.md) · [返回 README](../README.md)
 
-## v1.6.0 广告配置
+## v1.6.1 广告配置
 
-共 21 个场景。前 20 个是按视图切换的页内广告位，包含 10 个[原生模板](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html)和 10 个 [Banner](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/banner-ad.html)。第 21 个是微信后台管理的可选封面广告。
+20 个页内广告位均使用[原生模板广告](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html)。第 21 个场景是由微信后台管理的可选封面广告。
 
 1. 默认 `XQ_AD_MODE=smart`，小程序不加载自主接入的页内广告。切换前先在微信后台关闭智能广告，避免两种方式叠加。
-2. 在微信后台按下表创建广告位，样式以账号可选模板为准。在未跟踪的 `.env.local` 里设 `XQ_AD_MODE=managed`，按 [`.env.example`](../.env.example) 的顺序分别填写后台生成的 `adunit-` 开头的 ID。空位不加载，旧配置不会自动填入新位置。
+2. 在微信后台的「原生模板广告」列表中管理广告位。已有的原生模板 ID 可以保留，按下表补齐其余位置即可。在未跟踪的 `.env.local` 里设 `XQ_AD_MODE=managed`，按 [`.env.example`](../.env.example) 的顺序分别填写后台生成的 `adunit-` 开头的 ID。空位不加载，旧配置不会自动填入新位置。
 3. 运行 `pnpm setup:local` 和 `pnpm build:mp-weixin`，用真机切换账本和视图核对广告位置。不要提交 `.env.local` 或生成的 `src/config/ads.local.ts`。
 
 ### 页内广告位
 
 8 个页面各自最多展示一处广告，随内容滚动，不自动刷新。只有已登录且经服务端确认无有效免广告权益的账号才会加载。游客、权益未知或校验失败时不加载。记一笔、登录、确认电脑登录、我的资料、数据与备份、云同步、免广告月卡这 7 页不设置页内广告。
 
-| 序号 | 视图 | 建议样式 | 环境变量 |
+账单的 4 个视图建议选信息流，其他 16 个视图建议选横版图文等紧凑模板。实际样式以微信后台为当前账号提供的模板为准。
+
+| 序号 | 视图 | 建议广告位名称 | 环境变量 |
 | --- | --- | --- | --- |
-| 1 | 首页 · 个人账本 | 原生模板 · 横版图文 | `XQ_AD_HOME_PERSONAL_UNIT_ID` |
-| 2 | 首页 · 群组账本 | 原生模板 · 横版图文 | `XQ_AD_HOME_GROUP_UNIT_ID` |
-| 3 | 账单明细 · 按月 | 原生模板 · 信息流 | `XQ_AD_RECORDS_MONTH_UNIT_ID` |
-| 4 | 账单明细 · 自选日期 | 原生模板 · 信息流 | `XQ_AD_RECORDS_RANGE_UNIT_ID` |
-| 5 | 账单明细 · 全部 | 原生模板 · 信息流 | `XQ_AD_RECORDS_ALL_UNIT_ID` |
-| 6 | 账单 · 日历 | 原生模板 · 信息流 | `XQ_AD_RECORDS_CALENDAR_UNIT_ID` |
-| 7 | 统计 · 月支出 | 原生模板 · 横版图文 | `XQ_AD_STATS_MONTH_EXPENSE_UNIT_ID` |
-| 8 | 统计 · 月收入 | 原生模板 · 横版图文 | `XQ_AD_STATS_MONTH_INCOME_UNIT_ID` |
-| 9 | 统计 · 年支出 | 原生模板 · 横版图文 | `XQ_AD_STATS_YEAR_EXPENSE_UNIT_ID` |
-| 10 | 统计 · 年收入 | 原生模板 · 横版图文 | `XQ_AD_STATS_YEAR_INCOME_UNIT_ID` |
-| 11 | 我的 · 个人账本 | Banner | `XQ_AD_ABOUT_PERSONAL_UNIT_ID` |
-| 12 | 我的 · 群组账本 | Banner | `XQ_AD_ABOUT_GROUP_UNIT_ID` |
-| 13 | 预算 · 个人账本 | Banner | `XQ_AD_BUDGET_PERSONAL_UNIT_ID` |
-| 14 | 预算 · 群组账本 | Banner | `XQ_AD_BUDGET_GROUP_UNIT_ID` |
-| 15 | 分类 · 支出 | Banner | `XQ_AD_CATEGORIES_EXPENSE_UNIT_ID` |
-| 16 | 分类 · 收入 | Banner | `XQ_AD_CATEGORIES_INCOME_UNIT_ID` |
-| 17 | 群组与账本 · 当前为个人账本 | Banner | `XQ_AD_GROUPS_PERSONAL_UNIT_ID` |
-| 18 | 群组与账本 · 当前为群组账本 | Banner | `XQ_AD_GROUPS_GROUP_UNIT_ID` |
-| 19 | 定期记账 · 每月 | Banner | `XQ_AD_RECURRING_MONTHLY_UNIT_ID` |
-| 20 | 定期记账 · 每周 | Banner | `XQ_AD_RECURRING_WEEKLY_UNIT_ID` |
+| 1 | 首页 · 个人账本 | 首页-个人账本-横版图文 | `XQ_AD_HOME_PERSONAL_UNIT_ID` |
+| 2 | 首页 · 群组账本 | 首页-群组账本-横版图文 | `XQ_AD_HOME_GROUP_UNIT_ID` |
+| 3 | 账单明细 · 按月 | 账单-按月查询-信息流 | `XQ_AD_RECORDS_MONTH_UNIT_ID` |
+| 4 | 账单明细 · 自选日期 | 账单-自选日期-信息流 | `XQ_AD_RECORDS_RANGE_UNIT_ID` |
+| 5 | 账单明细 · 全部 | 账单-全部记录-信息流 | `XQ_AD_RECORDS_ALL_UNIT_ID` |
+| 6 | 账单 · 日历 | 账单-日历视图-信息流 | `XQ_AD_RECORDS_CALENDAR_UNIT_ID` |
+| 7 | 统计 · 月支出 | 统计-月支出-横版图文 | `XQ_AD_STATS_MONTH_EXPENSE_UNIT_ID` |
+| 8 | 统计 · 月收入 | 统计-月收入-横版图文 | `XQ_AD_STATS_MONTH_INCOME_UNIT_ID` |
+| 9 | 统计 · 年支出 | 统计-年支出-横版图文 | `XQ_AD_STATS_YEAR_EXPENSE_UNIT_ID` |
+| 10 | 统计 · 年收入 | 统计-年收入-横版图文 | `XQ_AD_STATS_YEAR_INCOME_UNIT_ID` |
+| 11 | 我的 · 个人账本 | 我的-个人账本-横版图文 | `XQ_AD_ABOUT_PERSONAL_UNIT_ID` |
+| 12 | 我的 · 群组账本 | 我的-群组账本-横版图文 | `XQ_AD_ABOUT_GROUP_UNIT_ID` |
+| 13 | 预算 · 个人账本 | 预算-个人账本-横版图文 | `XQ_AD_BUDGET_PERSONAL_UNIT_ID` |
+| 14 | 预算 · 群组账本 | 预算-群组账本-横版图文 | `XQ_AD_BUDGET_GROUP_UNIT_ID` |
+| 15 | 分类 · 支出 | 分类-支出-横版图文 | `XQ_AD_CATEGORIES_EXPENSE_UNIT_ID` |
+| 16 | 分类 · 收入 | 分类-收入-横版图文 | `XQ_AD_CATEGORIES_INCOME_UNIT_ID` |
+| 17 | 群组与账本 · 当前为个人账本 | 群组-个人账本-横版图文 | `XQ_AD_GROUPS_PERSONAL_UNIT_ID` |
+| 18 | 群组与账本 · 当前为群组账本 | 群组-群组账本-横版图文 | `XQ_AD_GROUPS_GROUP_UNIT_ID` |
+| 19 | 定期记账 · 每月 | 定期记账-每月-横版图文 | `XQ_AD_RECURRING_MONTHLY_UNIT_ID` |
+| 20 | 定期记账 · 每周 | 定期记账-每周-横版图文 | `XQ_AD_RECURRING_WEEKLY_UNIT_ID` |
 
 ### 第 21 个场景 · 微信封面广告
 

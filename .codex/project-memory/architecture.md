@@ -32,7 +32,7 @@
 
 ## 配置与生成链
 
-- 应用版本唯一来源为根 package.json.version。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码。2026-12-26 核对 1.6.0 对应数字代码 10600。云函数子包版本是独立元数据。
+- 应用版本唯一来源为根 package.json.version。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码。2026-12-26 核对 1.6.1 对应数字代码 10601。云函数子包版本是独立元数据。
 - 配置脚本接受 --mp-mode dev|build 和 --require-cloud。开发/生产命令传入对应模式；不指定模式时保留已知 dist/dev/mp-weixin/ 或 dist/build/mp-weixin/，否则取模板默认值。
 - AppID 优先级为进程 XQ_APP_ID、.env.local 中 XQ_APP_ID、本地项目既有 AppID；显式空值选择游客模式，touristappid 视为无正式 AppID。XQ_CLOUD_ENV 来自进程环境或 .env.local，单有 AppID 不会自动得到云环境。
 - 模板为 src/manifest.template.json 和 project.config.template.json。生成的 src/manifest.json、project.config.json、src/config/cloud.local.ts、cloudfunctions/ledger/local-config.json 均忽略提交。所有输入校验后才写入，内容不变则不重写；普通预览构建允许空部署配置。
@@ -51,7 +51,7 @@
 - **代码已实现**：独立payment-notify安全模式JSON通知接口校验签名、AES解密及AppID；ledger保留非匿名云调用。ledgerRecurring每5分钟兼顾支付补查与发货确认重试。
 - **配置边界**：后台智能广告不由组件控制。XQ_AD_MODE默认smart，不展示代码广告且禁止月卡购买；关闭全部智能广告后配置managed及广告ID，通过真实设备确认免广告，再启用服务端XQ_VPAY_ENABLED。密钥仅服务端环境变量；具体配置见docs/membership.md。
 
-- **代码已实现，2026-12-26**：src/config/ads.ts 从本地生成的 AD_PLACEMENTS 读取 20 个页内位置，旧共用 ID 不自动复用。8 页使用 LedgerAd，仅在 managed 模式、位置已配置、登录且确认无有效权益时挂载。快速切换只加载最后的视图，失败保留加载回调，关闭后不立即补位。
+- **代码已实现，2026-12-26**：src/config/ads.ts 从本地生成的 AD_PLACEMENTS 读取 20 个原生模板位置，旧共用 ID 不自动复用。8 页通过 LedgerAd 统一使用微信 ad-custom 组件，仅在 managed 模式、位置已配置、登录且确认无有效权益时挂载。快速切换只加载最后的视图，失败保留加载回调，关闭后不立即补位。
 - **代码已实现，2026-12-26**：启用 XQ_AD_SPLASH_ENABLED 后，src/services/splash-ad.ts 在微信基础库 3.7.8 及以上启动时查询封面状态。等待期间最多延后页内广告 5 秒，不影响登录或记账。平台封面不由本地会员判断控制。
 
 - **代码已实现，2026-12-05**：会员公共request显式传当前accountId；authenticatedCall负责token与返回账号验证，ledger验证accountId与可信owner一致。测试模拟认证层时保留会员分支这一输入约束，避免把缺字段的请求误判为有效。

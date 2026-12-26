@@ -77,6 +77,10 @@ for (const outcome of ['success', 'fail', 'error', 'timeout', 'hide']) {
 
 const filename = 'src/components/LedgerAd.vue'
 const { descriptor } = parse(fs.readFileSync(filename, 'utf8'), { filename })
+const template = descriptor.template.content
+assert.equal(template.match(/<ad-custom\b/g)?.length, 1)
+assert.match(template, /<ad-custom\s+:unit-id="slot\.unitId"/)
+assert.doesNotMatch(template, /<ad(?:\s|>)|ad-intervals|ad-type=/)
 const script = compileScript(descriptor, { id: filename })
 const timers = clock(), hooks = {}
 const membership = { shouldShowAds: vue.ref(false) }
@@ -85,8 +89,8 @@ const config = {
   hasConfiguredAds: true,
   AD_PLACEMENTS: {
     homePersonal: { unitId: 'adunit-testHome', type: 'custom' },
-    aboutGroup: { unitId: 'adunit-testAbout', type: 'banner' },
-    aboutPersonal: { unitId: '', type: 'banner' },
+    aboutGroup: { unitId: 'adunit-testAbout', type: 'custom' },
+    aboutPersonal: { unitId: '', type: 'custom' },
   },
 }
 const component = evaluate(script.content, {
@@ -120,7 +124,8 @@ const ad = scope.run(() => component.setup(props, { expose() {} }))
   props.placement = 'aboutGroup'
   await vue.nextTick()
   timers.run(350)
-  assert.equal(ad.slot.value.type, 'banner')
+  assert.ok(ad.settled.value)
+  assert.equal(ad.slot.value.unitId, 'adunit-testAbout')
   hooks.hide()
   await vue.nextTick()
   assert.equal(ad.slot.value, null)

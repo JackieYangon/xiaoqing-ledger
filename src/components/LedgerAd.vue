@@ -29,17 +29,8 @@ watch(slot, (ad, _, onCleanup) => {
 </script>
 <template>
   <!-- #ifdef MP-WEIXIN -->
-  <view v-if="slot && settled" class="ledger-ad" :class="{ loaded, banner: slot.type === 'banner' }">
+  <view v-if="slot && settled" class="ledger-ad" :class="{ loaded }">
     <ad-custom
-      v-if="slot.type === 'custom'"
-      :unit-id="slot.unitId"
-      @load="loaded = true"
-      @error="loaded = false"
-      @close="closed = true"
-    />
-    <ad
-      v-else
-      ad-type="banner"
       :unit-id="slot.unitId"
       @load="loaded = true"
       @error="loaded = false"
@@ -51,8 +42,4 @@ watch(slot, (ad, _, onCleanup) => {
 <style scoped>
 .ledger-ad { width: 100%; }
 .ledger-ad.loaded { margin: 48rpx 0 24rpx; }
-/* 窄屏时借用页面两侧留白，满足横幅最小宽度。 */
-@media (max-width: 330px) {
-  .ledger-ad.banner { width: 300px; margin-left: calc(50% - 150px); }
-}
 </style>

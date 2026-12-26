@@ -249,7 +249,7 @@ assert.equal(managed.hasConfiguredAds, true)
 assert.deepEqual(Object.keys(managed.AD_PLACEMENTS), slots)
 slots.forEach((name, i) => {
   assert.equal(managed.AD_PLACEMENTS[name].unitId, 'adunit-test' + i)
-  assert.equal(managed.AD_PLACEMENTS[name].type, i < 10 ? 'custom' : 'banner')
+  assert.equal(managed.AD_PLACEMENTS[name].type, 'custom', name)
 })
 placements.run({ env: {
   XQ_AD_MODE: 'managed', XQ_AD_SPLASH_ENABLED: 'false',
@@ -272,4 +272,4 @@ assertNoWrites(generate('1.6.0', {
   localEnv: 'XQ_AD_RECURRING_WEEKLY_UNIT_ID=invalid',
 }), /XQ_AD_RECURRING_WEEKLY_UNIT_ID/)
 assertNoWrites(generate('1.6.0', { env: { XQ_AD_SPLASH_ENABLED: 'yes' } }), /XQ_AD_SPLASH_ENABLED/)
-console.log('PASS 20 个页内广告位、智能模式、封面开关及旧配置隔离')
+console.log('PASS 20 个原生模板广告位、智能模式、封面开关及旧配置隔离')

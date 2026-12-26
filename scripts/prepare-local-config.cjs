@@ -39,22 +39,16 @@ function adUnit(key) {
     throw new Error('Invalid advertisement unit ID for ' + key)
   return value
 }
-const adFormats = {
-  custom: [
-    'homePersonal', 'homeGroup', 'recordsMonth', 'recordsRange', 'recordsAll', 'recordsCalendar',
-    'statsMonthExpense', 'statsMonthIncome', 'statsYearExpense', 'statsYearIncome',
-  ],
-  banner: [
-    'aboutPersonal', 'aboutGroup', 'budgetPersonal', 'budgetGroup', 'categoriesExpense',
-    'categoriesIncome', 'groupsPersonal', 'groupsGroup', 'recurringMonthly', 'recurringWeekly',
-  ],
-}
+const nativeAdNames = [
+  'homePersonal', 'homeGroup', 'recordsMonth', 'recordsRange', 'recordsAll', 'recordsCalendar',
+  'statsMonthExpense', 'statsMonthIncome', 'statsYearExpense', 'statsYearIncome',
+  'aboutPersonal', 'aboutGroup', 'budgetPersonal', 'budgetGroup', 'categoriesExpense',
+  'categoriesIncome', 'groupsPersonal', 'groupsGroup', 'recurringMonthly', 'recurringWeekly',
+]
 const adPlacements = {}
-for (const [type, names] of Object.entries(adFormats)) {
-  for (const name of names) {
-    const key = 'XQ_AD_' + name.replace(/[A-Z]/g, '_$&').toUpperCase() + '_UNIT_ID'
-    adPlacements[name] = { unitId: adUnit(key), type }
-  }
+for (const name of nativeAdNames) {
+  const key = 'XQ_AD_' + name.replace(/[A-Z]/g, '_$&').toUpperCase() + '_UNIT_ID'
+  adPlacements[name] = { unitId: adUnit(key), type: 'custom' }
 }
 // 兼容旧配置导出，旧广告位不作为新位置的默认值。
 const adInterstitial = adUnit('XQ_AD_INTERSTITIAL_UNIT_ID')
