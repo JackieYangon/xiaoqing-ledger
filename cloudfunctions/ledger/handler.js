@@ -1,6 +1,5 @@
 const { createFeatures, isAdmin, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
 const crypto = require('node:crypto')
-const { latestAnnouncement } = require('./announcements')
 const { createMembership } = require('./membership')
 const {
   emptyState,
@@ -83,8 +82,6 @@ function createHandler(db, services = {}, desktopOwner = null) {
         fail('AUTH', '请从小青账本微信小程序访问')
       if (desktopOwner && !/^[a-f0-9]{64}$/.test(desktopOwner)) fail('AUTH', '电脑会话无效')
       const owner = desktopOwner || hash(context.APPID + ':' + context.OPENID)
-      if (event?.action === 'announcementLatest')
-        return { ok: true, announcement: await latestAnnouncement(db) }
       const scope = event.bookId || owner
       if (scope !== owner && !/^group_[a-f0-9]{32}$/.test(scope)) fail('VALIDATION', '账本标识无效')
       const bookRef = db.collection(COLLECTIONS.books).doc(scope)

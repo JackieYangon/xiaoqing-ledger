@@ -135,6 +135,8 @@ const paidQuery = (id, status = 2) => ({ order: { order_id: id, order_fee: 990, 
   // Authenticated ledger API does not expose the internal notification processor.
   const handler = createHandler(db, { membership: { config, provider, now: () => tick } })
   const login = await handler({ action: 'login' }, A)
+  const paused = await handler({ action: 'membershipCreateOrder', token: login.token, accountId: owner }, A)
+  assert.equal(paused.code, 'UNAVAILABLE', 'old clients cannot create new orders')
   const denied = await handler({ action: 'membershipStatus', token: login.token, accountId: other }, A)
   assert.equal(denied.code, 'AUTH')
   const fake = await handler({ ...delivery(first.orderId), action: 'membershipDeliver', token: login.token, accountId: owner }, A)

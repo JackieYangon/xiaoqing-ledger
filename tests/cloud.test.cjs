@@ -92,6 +92,11 @@ function memoryStorage() {
   const signedIn = await rawHandler({ action: 'login' }, A)
   assert.equal(signedIn.ok, true)
   assert.match(signedIn.token, /^[a-f0-9]{64}$/)
+  // 旧客户端调用已移除的接口时，登录前后都不能获取内容。
+  assert.equal((await rawHandler({ action: 'announcementLatest' }, A)).code, 'AUTH')
+  assert.equal((await rawHandler({
+    action: 'announcementLatest', token: signedIn.token, accountId: signedIn.accountId,
+  }, A)).code, 'VALIDATION')
   assert.equal((await rawHandler({ action: 'read', token: signedIn.token }, B)).code, 'AUTH')
   assert.equal((await rawHandler({ action: 'read', token: 'f'.repeat(64) }, A)).code, 'AUTH')
   assert.equal(

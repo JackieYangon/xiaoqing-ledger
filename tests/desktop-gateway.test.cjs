@@ -4,7 +4,8 @@ const vm = require('node:vm')
 const { mockDB } = require('./mock-db.cjs')
 require('../scripts/build-desktop-gateway.cjs')
 process.env.XQ_APP_ID = 'wx0000000000000000'
-for (const name of ['handler.js', 'announcements.js', 'features.js', 'users.js', 'membership.js', 'payment.js', 'core.cjs', 'desktop-auth.js']) {
+assert.equal(fs.existsSync('cloudfunctions/desktop-gateway/announcements.js'), false)
+for (const name of ['handler.js', 'features.js', 'users.js', 'membership.js', 'payment.js', 'core.cjs', 'desktop-auth.js']) {
   assert.equal(
     fs.readFileSync('cloudfunctions/desktop-gateway/' + name, 'utf8'),
     fs.readFileSync('cloudfunctions/ledger/' + name, 'utf8'),

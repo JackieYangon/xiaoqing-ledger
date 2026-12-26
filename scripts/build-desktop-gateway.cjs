@@ -4,9 +4,10 @@ require('./prepare-local-config.cjs')
 require('./build-cloud.cjs')
 const target = 'cloudfunctions/desktop-gateway'
 fs.mkdirSync(target, { recursive: true })
+// 旧版本会把此副本留在部署目录，增量构建时一并移除。
+fs.rmSync(path.join(target, 'announcements.js'), { force: true })
 for (const file of [
   'handler.js',
-  'announcements.js',
   'features.js',
   'users.js',
   'membership.js',
