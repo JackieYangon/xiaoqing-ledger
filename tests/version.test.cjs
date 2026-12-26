@@ -212,3 +212,64 @@ assertNoWrites(generate('1.2.0', { localEnv: 'XQ_AD_HOME_UNIT_ID=invalid-id\n' }
 
 assert.match(withAds.files.get('src/config/ads.local.ts'), /AD_MODE: string = "smart"/)
 assertNoWrites(generate('1.2.0', { localEnv: 'XQ_AD_MODE=invalid\n' }), /XQ_AD_MODE/)
+
+function loadAds(fixture) {
+  function evaluate(source, require) {
+    const exports = {}
+    vm.runInNewContext(ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    }).outputText, { exports, require })
+    return exports
+  }
+  const local = evaluate(fixture.files.get('src/config/ads.local.ts'))
+  return evaluate(fs.readFileSync('src/config/ads.ts', 'utf8'), (name) => {
+    assert.equal(name, './ads.local')
+    return local
+  })
+}
+
+const slots = [
+  'homePersonal', 'homeGroup', 'recordsMonth', 'recordsRange', 'recordsAll', 'recordsCalendar',
+  'statsMonthExpense', 'statsMonthIncome', 'statsYearExpense', 'statsYearIncome',
+  'aboutPersonal', 'aboutGroup', 'budgetPersonal', 'budgetGroup', 'categoriesExpense',
+  'categoriesIncome', 'groupsPersonal', 'groupsGroup', 'recurringMonthly', 'recurringWeekly',
+]
+const example = fs.readFileSync('.env.example', 'utf8')
+const keys = Array.from(example.matchAll(/^(XQ_AD_\w+_UNIT_ID)=\s*$/gm), (match) => match[1])
+assert.equal(keys.length, 20)
+const placements = generate('1.6.0', {
+  localEnv: keys.map((key, i) => `${key}=adunit-test${i}`).concat('XQ_AD_SPLASH_ENABLED=true').join('\n'),
+})
+placements.run()
+assert.equal(loadAds(placements).hasConfiguredAds, false, 'smart 模式不加载自主广告')
+placements.run({ env: { XQ_AD_MODE: 'managed' } })
+const managed = loadAds(placements)
+assert.equal(managed.AD_SPLASH_ENABLED, true)
+assert.equal(managed.hasConfiguredAds, true)
+assert.deepEqual(Object.keys(managed.AD_PLACEMENTS), slots)
+slots.forEach((name, i) => {
+  assert.equal(managed.AD_PLACEMENTS[name].unitId, 'adunit-test' + i)
+  assert.equal(managed.AD_PLACEMENTS[name].type, i < 10 ? 'custom' : 'banner')
+})
+placements.run({ env: {
+  XQ_AD_MODE: 'managed', XQ_AD_SPLASH_ENABLED: 'false',
+  XQ_AD_HOME_PERSONAL_UNIT_ID: '', XQ_AD_RECURRING_WEEKLY_UNIT_ID: 'adunit-override',
+} })
+const overridden = loadAds(placements)
+assert.equal(overridden.AD_SPLASH_ENABLED, false)
+assert.equal(overridden.AD_PLACEMENTS.homePersonal.unitId, '')
+assert.equal(overridden.AD_PLACEMENTS.recurringWeekly.unitId, 'adunit-override')
+withAds.run({ env: { XQ_AD_MODE: 'managed', XQ_AD_CUSTOM_UNIT_ID: 'adunit-legacy' } })
+const legacy = loadAds(withAds)
+assert.equal(legacy.AD_SPLASH_ENABLED, false)
+assert.equal(legacy.hasConfiguredAds, false)
+assert.ok(Object.values(legacy.AD_PLACEMENTS).every(({ unitId }) => !unitId))
+const splashOnly = generate('1.6.0', { env: { XQ_AD_MODE: 'managed', XQ_AD_SPLASH_ENABLED: 'true' } })
+splashOnly.run()
+assert.equal(loadAds(splashOnly).hasConfiguredAds, false, '封面开关不计入页内广告位')
+assertNoWrites(generate('1.6.0', {
+  files: { 'src/config/ads.local.ts': 'keep existing configuration' },
+  localEnv: 'XQ_AD_RECURRING_WEEKLY_UNIT_ID=invalid',
+}), /XQ_AD_RECURRING_WEEKLY_UNIT_ID/)
+assertNoWrites(generate('1.6.0', { env: { XQ_AD_SPLASH_ENABLED: 'yes' } }), /XQ_AD_SPLASH_ENABLED/)
+console.log('PASS 20 个页内广告位、智能模式、封面开关及旧配置隔离')

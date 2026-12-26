@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const ts = require('typescript')
 const vue = require('vue')
-function fixture(enabled = true) {
+function fixture(enabled = true, hasConfiguredAds = true) {
   const listeners = { reset: [], ready: [], foreground: [] }, storage = new Map(), calls = []
   const currentUser = vue.ref({ accountId: 'a'.repeat(64) }), authenticated = vue.ref(true)
   let paid = false, statusReply, handler, payOutcome = 'success', loginCalls = 0, payCalls = 0
@@ -50,7 +50,7 @@ function fixture(enabled = true) {
       if (name === './cloud-transport') return { cloudEnabled: true }
       if (name === '@/config/cloud') return { CLOUD_ENV: 'test' }
       if (name === '@/config/features') return { MEMBERSHIP_ENABLED: enabled } // Exercise retained payment implementation.
-      if (name === '@/config/ads') return { hasConfiguredAds: true }
+      if (name === '@/config/ads') return { hasConfiguredAds }
       throw Error(name)
     }, uni, wx, console, Date, Math, JSON, Map, Error, Promise,
     setTimeout: (fn, ms) => { const id = ++timerId; if (ms === 1500) Promise.resolve().then(fn); else timers.set(id, fn); return id },
@@ -63,8 +63,25 @@ function fixture(enabled = true) {
   }
 }
 ;(async () => {
+  const smart = fixture(false, false)
+  smart.api.initializeMembership()
+  assert.equal(smart.listeners.ready.length, 0)
+  assert.equal(smart.calls.length, 0)
   const paused = fixture(false)
-  await paused.api.refreshMembership()
+  paused.authenticated.value = false
+  paused.api.initializeMembership()
+  paused.api.initializeMembership()
+  assert.equal(paused.listeners.ready.length, 1)
+  paused.authenticated.value = true
+  paused.listeners.ready[0]()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(paused.api.shouldShowAds.value, true)
+  await paused.listeners.foreground[0](false)
+  assert.equal(paused.api.shouldShowAds.value, false)
+  paused.setStatus(paused.status(true))
+  await paused.listeners.foreground[0](true)
+  assert.equal(paused.api.shouldShowAds.value, false)
+  assert.equal(paused.api.adFree.value, true)
   assert.equal(paused.api.canPurchase.value, false)
   await assert.rejects(paused.api.purchaseMembership(), /会员功能暂未开放/)
   assert.equal(paused.payCalls(), 0)

@@ -261,11 +261,17 @@ export async function purchaseMembership() {
   }
 }
 export function openMembership() { uni.navigateTo({ url: '/pages/membership/index' }) }
-export function initializeMembership() { void refreshMembership() }
 onSessionReset(reset)
 watch(() => currentUser.value?.accountId, reset, { flush: 'sync' })
-onSessionReady(() => { void Promise.resolve().then(refreshMembership) })
-onForegroundCheck((ready) => {
-  if (!ready) { membershipReady.value = false; return }
-  return refreshMembership()
-})
+let initialized = false
+export function initializeMembership() {
+  if (initialized || (!MEMBERSHIP_ENABLED && !hasConfiguredAds)) return
+  initialized = true
+  // 在登录恢复之前订阅；暂停购买期间也要保护已有免广告权益。
+  onSessionReady(() => { void Promise.resolve().then(refreshMembership) })
+  onForegroundCheck((ready) => {
+    if (!ready) { membershipReady.value = false; return }
+    return refreshMembership()
+  })
+  if (authenticated.value) void refreshMembership()
+}

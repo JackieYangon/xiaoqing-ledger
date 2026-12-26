@@ -108,7 +108,7 @@ function setupPage(filename, env, props = {}, globals = {}) {
     }
     if (request === '@/services/navigation') return { useNavigationIcons() {} }
     if (request === '@/services/ledger') return env.service
-    if (['@/components/BillList.vue', '@/components/GuestNotice.vue', '@/components/SessionNotice.vue', '@/components/MonthlyCashflowChart.vue'].includes(request)) return {}
+    if (['@/components/BillList.vue', '@/components/GuestNotice.vue', '@/components/SessionNotice.vue', '@/components/MonthlyCashflowChart.vue', '@/components/LedgerAd.vue'].includes(request)) return {}
     if (request === '@/core/ledger' || request.endsWith('/core/ledger.ts')) return core
     if (request === '@/core/insights' || request.endsWith('/core/insights.ts')) return loadCore('insights')
     throw new Error(`Unexpected import in ${filename}: ${request}`)

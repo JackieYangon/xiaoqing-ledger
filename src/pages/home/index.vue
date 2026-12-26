@@ -1,10 +1,7 @@
 <script setup lang="ts">
-// import { useStartupInterstitial } from '@/services/interstitial'
-// useStartupInterstitial()
 import SessionNotice from '@/components/SessionNotice.vue'
 // import MembershipCard from '@/components/MembershipCard.vue'
-// import LedgerAd from '@/components/LedgerAd.vue'
-import { AD_HOME_UNIT_ID } from '@/config/ads'
+import LedgerAd from '@/components/LedgerAd.vue'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
 import { browseReady, authenticated } from '@/services/auth'
@@ -14,6 +11,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { today, money, summarize, inMonth, budgetProgress } from '@/core/ledger'
 import {
   state,
+  currentBookId,
   currentBookName,
   entries,
   loadError,
@@ -144,8 +142,8 @@ onShow(refresh)
         </view>
         <BillList :items="recent" :hidden="state.hideAmounts" />
       </view>
-      <!-- 自定义广告暂时停用：<LedgerAd :unit-id="AD_HOME_UNIT_ID" /> -->
       <view v-if="authenticated" class="sync-status" @tap="navigate('sync')"><text class="status-dot" />{{ storageLabel }} ›</view>
+      <LedgerAd v-if="!loadError" :placement="currentBookId ? 'homeGroup' : 'homePersonal'" />
     </view>
   </template>
 </template>

@@ -3,7 +3,7 @@
 <p align="center"><b>把日子，记清楚。</b><br />基于 uni-app、Vue 3 和 TypeScript 的微信记账小程序。</p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <p align="center">
-  <a href="#v152"><img src="https://img.shields.io/badge/version-1.5.2-237859?style=flat-square" alt="版本 1.5.2" /></a>
+  <a href="#v160"><img src="https://img.shields.io/badge/version-1.6.0-237859?style=flat-square" alt="版本 1.6.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">界面预览</a> · <a href="#demo">操作演示</a> · <a href="#主要功能">功能介绍</a> · <a href="#启动">快速开始</a> · <a href="#微信云开发">云端部署</a></p>
-<p align="center">版本 1.5.2 · 月度预算 · 群组管理员</p>
+<p align="center">版本 1.6.0 · 月度预算 · 群组管理员</p>
 
 <a name="screenshots"></a>
 <h2 align="center">界面预览</h2>
@@ -45,25 +45,29 @@
 
 **最新 Windows 下载：1.0.5。** [下载 Windows x64 安装包、使用说明和 SHA-256 校验文件](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5)，或查看[发布说明](docs/releases/v1.0.5.md)。安装包未签名；使用小程序体验版时需要体验成员权限。
 
+<a name="v160"></a>
+## 1.6.0
+
+- 8 个页面按视图选择 10 个原生模板位和 10 个 Banner 位，每页最多显示一处，随内容滚动，不自动刷新。另有 1 个由微信后台管理的可选封面广告场景。
+- 会员入口与新购买仍暂停。自主接入的页内广告仅对已登录且确认无有效免广告权益的账号展示。切换方式与各位置的配置见[广告接入与月卡说明](docs/membership.md)。
+
 <a name="v152"></a>
 ## 1.5.2
 
 - 超出月度预算后，首页继续显示实际使用率和负数余额。例如预算 1000 元、支出 1250 元时，已用 125%，剩余 -250.00 元。
-- 会员入口与新购买、自定义插屏及页面广告已停用。已有订单和权益记录保留；后台智能广告由微信平台管理，当前不提供会员免广告购买。
+- 此版本暂停了会员入口、新购买、自定义插屏及页面广告，保留已有订单和权益记录。
 
 <a name="v141"></a>
 ## 1.4.1
 
 修复会员请求缺少账号标识导致权益查询、订单查询及购买被误判为登录失效的问题。
 
-各页面内容底部接入原生模板广告，登录且确认无有效月卡时展示；会员免广告，加载失败或关闭后收起广告区域。
-
-新增首页启动插屏，确认无有效月卡后每次打开最多展示一次。
+此版本曾在页面底部接入原生模板广告，并加入首页启动插屏。
 
 <a name="v120"></a>
 ## 1.2.0 更新
 
-- 首页与「我的」提供免广告月卡入口：¥9.90 / 30 天，单次购买、不自动续费，续购从当前时间与原到期时间中较晚者起延长。
+- 此版本在首页与「我的」加入了免广告月卡入口。月卡每 30 天 9.90 元，单次购买、不自动续费，续购从当前时间与原到期时间中较晚者起延长。
 - 月卡页展示个人权益有效期、购买记录与订单状态，支持付款后重新查询确认；同一账号换手机可恢复权益，群组成员各自购买。
 - 用户资料及会员权益独立存入 `xq_users`，购买记录存入 `xq_orders`；旧资料兼容迁移，原账号和账单关联保留。
 - 广告位支持代码控制，会员有效期内不加载广告。配置方法见[免广告月卡与广告部署](docs/membership.md)。
@@ -306,5 +310,3 @@ Electron 45 开发与打包需要 Node.js 22.12 或更高版本。桌面窗口�
 将网关 URL 作为 `XQ_DESKTOP_API_URL` 配置在本机 `.env.local` 后构建安装包。AppSecret 只属于服务端，不要发送给他人。
 
 电脑扫码联调时，先上传包含 `pages/desktop-login/index` 的小程序代码并设为体验版，在本机 `.env.local` 设置 `XQ_MINI_ENV=trial`，运行 `pnpm build:desktop-gateway` 后重新部署网关。正式发布后改为 `release` 并重新构建部署。若云端已有同名环境变量，它会优先于本地生成的配置。正式版登录码会校验页面存在；开发／体验版按对应版本生成，不依赖正式版中是否已有该页面。网关只返回微信接口错误的阶段与数字错误码，不返回原始错误文本、访问令牌或密钥。
-
-自定义广告当前停用；相关广告位配置保留，后台智能广告由微信平台管理。恢复会员免广告前需先关闭智能广告，并重新验证权益与广告控制。

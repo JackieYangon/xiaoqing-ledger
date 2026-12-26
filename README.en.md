@@ -3,7 +3,7 @@
 <p align="center"><b>Record daily spending. Keep your books in sync.</b><br />A WeChat bookkeeping mini program built with uni-app, Vue 3 and TypeScript.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/releases/v1.0.5.md">v1.0.5 release notes</a></p>
 <p align="center">
-  <a href="#v152"><img src="https://img.shields.io/badge/version-1.5.2-237859?style=flat-square" alt="Version 1.5.2" /></a>
+  <a href="#v160"><img src="https://img.shields.io/badge/version-1.6.0-237859?style=flat-square" alt="Version 1.6.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">Screenshots</a> · <a href="#demo">Live demo GIF</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#deploying-cloud-development">Cloud deployment</a></p>
-<p align="center">Version 1.5.2 · Monthly budgets · Group administrators</p>
+<p align="center">Version 1.6.0 · Monthly budgets · Group administrators</p>
 
 <a name="screenshots"></a>
 <h2 align="center">A look inside</h2>
@@ -45,25 +45,29 @@ The interface is in Simplified Chinese; this README provides English setup and u
 
 **Latest Windows download: 1.0.5.** [Download the Windows x64 installer, quickstart and SHA-256 checksums](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5), or read the [release notes](docs/releases/v1.0.5.md). The installer is unsigned. Access to the trial mini program requires trial membership.
 
+<a name="v160"></a>
+## 1.6.0
+
+- Eight pages use 10 native template placements and 10 banner placements across different views. Each page displays at most one ad that scrolls with the content. The app does not auto-refresh ads. WeChat manages one additional optional splash ad.
+- Pass entry points and new purchases remain disabled. In-page ads appear only for signed-in accounts confirmed to have no active ad-free pass. See [advertising setup and pass details](docs/membership.en.md).
+
 <a name="v152"></a>
 ## 1.5.2
 
 - The home screen keeps tracking spending beyond the monthly budget. Spending ¥1,250 on a ¥1,000 budget shows 125% used and a remaining balance of −¥250.00.
-- Membership entry points and new purchases, startup interstitials and code-managed page ads are disabled. Existing orders and entitlement records are retained. Platform-managed smart ads are outside membership control; ad-free passes are not currently sold.
+- This version disabled pass entry points, new purchases, startup interstitials and in-page ads while retaining existing orders and entitlements.
 
 <a name="v141"></a>
 ## 1.4.1
 
 Fix missing account identity in membership requests, which caused entitlement, order and purchase requests to be rejected as unauthenticated.
 
-Native template ads appear below page content for signed-in users without an active pass. Members see no ads; failed or closed ads collapse.
-
-Added a startup interstitial on Home, shown at most once per app process after verifying there is no active pass.
+This version introduced native template ads below page content and a startup interstitial on Home.
 
 <a name="v120"></a>
 ## Version 1.2.0
 
-- Home and My offer an ad-free pass: CNY 9.90 for 30 days, a one-time purchase with no automatic renewal. Repeat purchases extend from the later of now or the current expiry.
+- This version introduced an ad-free pass on Home and My for CNY 9.90 per 30 days, with no automatic renewal. Repeat purchases extended the pass from the later of the purchase time or the current expiry.
 - View account entitlement, purchase history and payment confirmation status. Entitlement follows the same account across phones and is not shared with group members.
 - `xq_users` stores profiles and membership; `xq_orders` stores purchases. Compatible migration preserves the original profile records, account IDs and ledger associations.
 - Code-managed advertising does not load while the pass is active. See [payment and advertising setup](docs/membership.en.md).
@@ -263,5 +267,3 @@ The initial scaffold comes from [uni-preset-vue/vite-ts](https://github.com/dclo
 Original project code is licensed under [MIT](LICENSE). Preserve its copyright and license notice when redistributing the software or substantial portions of it. The software is provided without warranty.
 
 Third-party dependencies retain their own licenses: the direct uni-app packages use Apache-2.0; Vue, vue-i18n and wx-server-sdk use MIT. Preserve their applicable notices and license texts when distributing third-party code. Neither this license nor public source availability grants access to user data.
-
-Code-managed ads are currently disabled. Existing placement configuration is retained; smart ads are managed in the platform console. Disable smart ads and verify entitlement handling before restoring ad-free membership.

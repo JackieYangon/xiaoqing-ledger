@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// import LedgerAd from '@/components/LedgerAd.vue'
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
@@ -21,6 +21,10 @@ const month = ref(today().slice(0, 7)),
   kind = ref<Kind>('expense'),
   period = ref<'month' | 'year'>('month'),
   selectedBar = ref(-1)
+const adPlacement = computed(() => {
+  if (period.value === 'year') return kind.value === 'income' ? 'statsYearIncome' : 'statsYearExpense'
+  return kind.value === 'income' ? 'statsMonthIncome' : 'statsMonthExpense'
+})
 const report = computed(() => periodReport(entries.value, month.value, period.value))
 const periodEntries = computed(() => report.value.currentEntries)
 const total = computed(() => report.value.current)
@@ -223,7 +227,7 @@ onShow(refresh)
         </view>
       </view>
     </view>
-    <!-- 自定义广告暂时停用：<LedgerAd /> -->
+    <LedgerAd v-if="!loadError" :placement="adPlacement" />
   </view>
   </template>
 </template>

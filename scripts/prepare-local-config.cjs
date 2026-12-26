@@ -17,7 +17,7 @@ if (minor > 99 || patch > 99 || !Number.isSafeInteger(versionCode) || versionCod
 const values = {}
 if (fs.existsSync('.env.local')) {
   for (const line of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*(XQ_APP_ID|XQ_CLOUD_ENV|XQ_AD_HOME_UNIT_ID|XQ_AD_ABOUT_UNIT_ID|XQ_AD_MODE|XQ_AD_INTERSTITIAL_UNIT_ID|XQ_AD_CUSTOM_UNIT_ID)\s*=\s*(.*?)\s*$/)
+    const m = line.match(/^\s*(XQ_APP_ID|XQ_CLOUD_ENV|XQ_AD_[A-Z0-9_]+)\s*=\s*(.*?)\s*$/)
     if (m) values[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2')
   }
 }
@@ -31,12 +31,36 @@ const appid = process.env.XQ_APP_ID ?? values.XQ_APP_ID ?? localAppid
 const env = process.env.XQ_CLOUD_ENV || values.XQ_CLOUD_ENV || ''
 const adMode = process.env.XQ_AD_MODE ?? values.XQ_AD_MODE ?? 'smart'
 if (!['smart', 'managed'].includes(adMode)) throw new Error('Invalid XQ_AD_MODE')
-const adInterstitial = process.env.XQ_AD_INTERSTITIAL_UNIT_ID ?? values.XQ_AD_INTERSTITIAL_UNIT_ID ?? ''
-const adCustom = process.env.XQ_AD_CUSTOM_UNIT_ID ?? values.XQ_AD_CUSTOM_UNIT_ID ?? ''
-const adHome = process.env.XQ_AD_HOME_UNIT_ID ?? values.XQ_AD_HOME_UNIT_ID ?? ''
-const adAbout = process.env.XQ_AD_ABOUT_UNIT_ID ?? values.XQ_AD_ABOUT_UNIT_ID ?? ''
-for (const value of [adHome, adAbout, adInterstitial, adCustom])
-  if (value && !/^adunit-[a-zA-Z0-9]+$/.test(value)) throw new Error('Invalid advertisement unit ID')
+const adSplash = process.env.XQ_AD_SPLASH_ENABLED ?? values.XQ_AD_SPLASH_ENABLED ?? 'false'
+if (!['true', 'false'].includes(adSplash)) throw new Error('Invalid XQ_AD_SPLASH_ENABLED')
+function adUnit(key) {
+  const value = process.env[key] ?? values[key] ?? ''
+  if (value && !/^adunit-[a-zA-Z0-9]+$/.test(value))
+    throw new Error('Invalid advertisement unit ID for ' + key)
+  return value
+}
+const adFormats = {
+  custom: [
+    'homePersonal', 'homeGroup', 'recordsMonth', 'recordsRange', 'recordsAll', 'recordsCalendar',
+    'statsMonthExpense', 'statsMonthIncome', 'statsYearExpense', 'statsYearIncome',
+  ],
+  banner: [
+    'aboutPersonal', 'aboutGroup', 'budgetPersonal', 'budgetGroup', 'categoriesExpense',
+    'categoriesIncome', 'groupsPersonal', 'groupsGroup', 'recurringMonthly', 'recurringWeekly',
+  ],
+}
+const adPlacements = {}
+for (const [type, names] of Object.entries(adFormats)) {
+  for (const name of names) {
+    const key = 'XQ_AD_' + name.replace(/[A-Z]/g, '_$&').toUpperCase() + '_UNIT_ID'
+    adPlacements[name] = { unitId: adUnit(key), type }
+  }
+}
+// 兼容旧配置导出，旧广告位不作为新位置的默认值。
+const adInterstitial = adUnit('XQ_AD_INTERSTITIAL_UNIT_ID')
+const adCustom = adUnit('XQ_AD_CUSTOM_UNIT_ID')
+const adHome = adUnit('XQ_AD_HOME_UNIT_ID')
+const adAbout = adUnit('XQ_AD_ABOUT_UNIT_ID')
 if (appid && !/^wx[0-9a-f]{16}$/.test(appid)) throw new Error('Invalid XQ_APP_ID format')
 if (env && !/^[a-zA-Z0-9_-]+$/.test(env)) throw new Error('Invalid XQ_CLOUD_ENV format')
 if (requireCloud && !appid) throw new Error('A configured mini-program AppID is required for production upload')
@@ -64,6 +88,8 @@ write(
 )
 write('src/config/ads.local.ts', '// Generated locally; do not commit.\n' +
   'export const AD_MODE: string = ' + JSON.stringify(adMode) + '\n' +
+  'export const AD_SPLASH_ENABLED: boolean = ' + adSplash + '\n' +
+  'export const AD_PLACEMENTS = ' + JSON.stringify(adPlacements, null, 2) + ' as const\n' +
   'export const AD_CUSTOM_UNIT_ID = ' + JSON.stringify(adCustom) + '\n' +
   'export const AD_HOME_UNIT_ID = ' + JSON.stringify(adHome) + '\n' +
   'export const AD_INTERSTITIAL_UNIT_ID = ' + JSON.stringify(adInterstitial) + '\n' +

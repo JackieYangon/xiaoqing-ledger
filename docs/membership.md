@@ -1,34 +1,56 @@
-# 免广告月卡与广告部署
+# 广告接入与免广告月卡
 
-当前版本暂停会员入口、新购买和全部自定义广告；历史订单处理代码保留。以下为恢复该功能时的配置说明，恢复前必须先关闭后台智能广告。
 [English](membership.en.md) · [返回 README](../README.md)
 
-## 月卡规则
+## v1.6.0 广告配置
+
+共 21 个场景。前 20 个是按视图切换的页内广告位，包含 10 个[原生模板](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html)和 10 个 [Banner](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/banner-ad.html)。第 21 个是微信后台管理的可选封面广告。
+
+1. 默认 `XQ_AD_MODE=smart`，小程序不加载自主接入的页内广告。切换前先在微信后台关闭智能广告，避免两种方式叠加。
+2. 在微信后台按下表创建广告位，样式以账号可选模板为准。在未跟踪的 `.env.local` 里设 `XQ_AD_MODE=managed`，按 [`.env.example`](../.env.example) 的顺序分别填写后台生成的 `adunit-` 开头的 ID。空位不加载，旧配置不会自动填入新位置。
+3. 运行 `pnpm setup:local` 和 `pnpm build:mp-weixin`，用真机切换账本和视图核对广告位置。不要提交 `.env.local` 或生成的 `src/config/ads.local.ts`。
+
+### 页内广告位
+
+8 个页面各自最多展示一处广告，随内容滚动，不自动刷新。只有已登录且经服务端确认无有效免广告权益的账号才会加载。游客、权益未知或校验失败时不加载。记一笔、登录、确认电脑登录、我的资料、数据与备份、云同步、免广告月卡这 7 页不设置页内广告。
+
+| 序号 | 视图 | 建议样式 | 环境变量 |
+| --- | --- | --- | --- |
+| 1 | 首页 · 个人账本 | 原生模板 · 横版图文 | `XQ_AD_HOME_PERSONAL_UNIT_ID` |
+| 2 | 首页 · 群组账本 | 原生模板 · 横版图文 | `XQ_AD_HOME_GROUP_UNIT_ID` |
+| 3 | 账单明细 · 按月 | 原生模板 · 信息流 | `XQ_AD_RECORDS_MONTH_UNIT_ID` |
+| 4 | 账单明细 · 自选日期 | 原生模板 · 信息流 | `XQ_AD_RECORDS_RANGE_UNIT_ID` |
+| 5 | 账单明细 · 全部 | 原生模板 · 信息流 | `XQ_AD_RECORDS_ALL_UNIT_ID` |
+| 6 | 账单 · 日历 | 原生模板 · 信息流 | `XQ_AD_RECORDS_CALENDAR_UNIT_ID` |
+| 7 | 统计 · 月支出 | 原生模板 · 横版图文 | `XQ_AD_STATS_MONTH_EXPENSE_UNIT_ID` |
+| 8 | 统计 · 月收入 | 原生模板 · 横版图文 | `XQ_AD_STATS_MONTH_INCOME_UNIT_ID` |
+| 9 | 统计 · 年支出 | 原生模板 · 横版图文 | `XQ_AD_STATS_YEAR_EXPENSE_UNIT_ID` |
+| 10 | 统计 · 年收入 | 原生模板 · 横版图文 | `XQ_AD_STATS_YEAR_INCOME_UNIT_ID` |
+| 11 | 我的 · 个人账本 | Banner | `XQ_AD_ABOUT_PERSONAL_UNIT_ID` |
+| 12 | 我的 · 群组账本 | Banner | `XQ_AD_ABOUT_GROUP_UNIT_ID` |
+| 13 | 预算 · 个人账本 | Banner | `XQ_AD_BUDGET_PERSONAL_UNIT_ID` |
+| 14 | 预算 · 群组账本 | Banner | `XQ_AD_BUDGET_GROUP_UNIT_ID` |
+| 15 | 分类 · 支出 | Banner | `XQ_AD_CATEGORIES_EXPENSE_UNIT_ID` |
+| 16 | 分类 · 收入 | Banner | `XQ_AD_CATEGORIES_INCOME_UNIT_ID` |
+| 17 | 群组与账本 · 当前为个人账本 | Banner | `XQ_AD_GROUPS_PERSONAL_UNIT_ID` |
+| 18 | 群组与账本 · 当前为群组账本 | Banner | `XQ_AD_GROUPS_GROUP_UNIT_ID` |
+| 19 | 定期记账 · 每月 | Banner | `XQ_AD_RECURRING_MONTHLY_UNIT_ID` |
+| 20 | 定期记账 · 每周 | Banner | `XQ_AD_RECURRING_WEEKLY_UNIT_ID` |
+
+### 第 21 个场景 · 微信封面广告
+
+仅在微信后台为当前账号提供并已开启封面广告时，将 `XQ_AD_SPLASH_ENABLED` 从默认的 `false` 改为 `true`。此项仅用于启动时[查询封面广告展示状态](https://developers.weixin.qq.com/miniprogram/dev/api/ad/wx.getShowSplashAdStatus.html)，无需填写广告位 ID，也不会触发插屏。是否展示由微信决定，客户端无法强制展示或保证按会员身份屏蔽。关闭封面请在微信后台操作，并同步将本地配置改回 `false` 后重新构建。
+
+## 免广告月卡（暂停购买）
+
+会员入口与新购买仍暂停，已有订单和权益记录保留。配置页内广告不会恢复购买。以下为月卡规则与支付维护说明。恢复销售前需关闭平台智能广告及封面广告，核实有效会员不显示广告，并同时恢复客户端入口和服务端下单功能。
 
 - 9.90 元购买 30 天（30 × 24 小时），单次支付，不自动扣费。
 - 权益属于登录账号；同账号换手机生效，群组成员不会共享购买者权益。
 - 从服务器确认发放时开始计时；续购从当前时间与原到期时间中较晚者开始延长。
-- 首页和「我的」进入同一月卡页，查看到期时间、购买记录、查询订单和联系客服。
+- 恢复入口后，可从首页和「我的」进入同一月卡页，查看到期时间、购买记录、查询订单和联系客服。
 - 支付结果以云端确认及权益发放为准；取消或网络中断后可查询订单，不因前端成功提示直接开通。
 - H5 为展示预览，购买在支持虚拟支付的微信小程序中进行。苹果端须在后台开通 IAP 后启用对应配置。
-
-## 广告模式
-
-平台的「免开发智能接入」自动插入广告，不受本仓库广告组件的会员判断控制。启用月卡购买前，先在微信后台关闭全部智能广告，并确认新版本中没有残留的智能广告；再创建自主开发接入的原生模板广告位；旧首页及我的 Banner 配置仍兼容。
-
-在未跟踪的 `.env.local` 中配置公开广告位 ID：
-
-```dotenv
-XQ_AD_MODE=managed
-XQ_AD_CUSTOM_UNIT_ID=adunit-YOURCUSTOMID
-XQ_AD_INTERSTITIAL_UNIT_ID=adunit-YOURINTERSTITIALID
-XQ_AD_HOME_UNIT_ID=adunit-YOURHOMEID
-XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
-```
-
-上方 ID 是占位符，实际 ID 使用微信生成的 `adunit-` 前缀格式。首页和「我的」底部各一个位置，至少填写一个真实广告位 ID。执行 `pnpm setup:local` 后重新构建小程序。`src/config/ads.local.ts` 为本地生成文件，不提交 Git。
-
-`XQ_AD_MODE=smart` 是默认值：保留后台管理方式，代码广告不展示，月卡购买不可用。`managed` 模式下，登录账号完成权益校验且不是有效会员时才加载代码广告；权益未知、离线或校验失败时不加载广告，避免会员打开页面时先闪现广告。广告加载失败不影响记账。
 
 ## 用户和订单集合
 
@@ -75,7 +97,3 @@ XQ_AD_ABOUT_UNIT_ID=adunit-YOURABOUTID
 用正式配置进行真实设备验证：普通账号可展示广告、会员账号不展示广告，支付取消不发放、成功支付只发放一次、回到前台恢复权益、续购叠加、退款回收及账号切换隔离。实际付款和退款操作由运营者确认执行；自动化模拟测试不产生真实交易。
 
 接口依据：[虚拟支付](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment)、[查单](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order)、[消息推送](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html)。
-
-`XQ_AD_INTERSTITIAL_UNIT_ID` 为插屏广告位（不同于 Banner）。首页就绪、登录权益确认且非会员时每次进程启动最多显示一次；未登录和权益未知时不弹出。可以只配置插屏广告位，Banner 留空。
-
-`XQ_AD_CUSTOM_UNIT_ID` 为各页面共用的原生模板广告位，使用 `ad-custom`，优先于首页和我的旧 Banner 配置；请勿将原生模板 ID 填入 Banner 配置。每页内容末尾一处，会员、游客及权益未知时不展示，失败或关闭后收起。

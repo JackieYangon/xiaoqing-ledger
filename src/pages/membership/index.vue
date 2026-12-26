@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { MEMBERSHIP_ENABLED } from '@/config/features'
-// import LedgerAd from '@/components/LedgerAd.vue'
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SessionNotice from '@/components/SessionNotice.vue'
@@ -104,7 +103,6 @@ onShow(reload)
       <view class="muted small support-note">请在微信小程序中联系小青账本客服。</view>
       <!-- #endif -->
     </view>
-    <!-- 自定义广告暂时停用：<LedgerAd /> -->
   </view>
 </template>
 <style scoped>

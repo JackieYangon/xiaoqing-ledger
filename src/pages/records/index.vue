@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// import LedgerAd from '@/components/LedgerAd.vue'
+import LedgerAd from '@/components/LedgerAd.vue'
 import SessionNotice from '@/components/SessionNotice.vue'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
@@ -24,6 +24,12 @@ const month = ref(today().slice(0, 7)),
   maxAmount = ref(''),
   sort = ref<EntrySort>('date-desc'),
   showAdvanced = ref(false)
+const adPlacement = computed(() => {
+  if (view.value === 'calendar') return 'recordsCalendar'
+  if (rangeMode.value === 'range') return 'recordsRange'
+  if (rangeMode.value === 'all') return 'recordsAll'
+  return 'recordsMonth'
+})
 const kindOptions: Array<{ id: Kind | 'all'; name: string }> = [
   { id: 'all', name: '全部' },
   { id: 'expense', name: '支出' },
@@ -269,7 +275,7 @@ watch(currentBookId, () => {
       <BillList :items="group.entries" />
     </view>
     </template>
-    <!-- 自定义广告暂时停用：<LedgerAd /> -->
+    <LedgerAd v-if="!loadError && !result.error" :placement="adPlacement" />
   </view>
   </template>
 </template>
