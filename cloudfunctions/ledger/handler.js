@@ -1,6 +1,6 @@
 const { createFeatures, isAdmin, member, chinaDate, periodOf, cycleId, ruleInput } = require('./features')
 const crypto = require('node:crypto')
-const { createMembership } = require('./membership')
+const { createMembership, PRODUCT } = require('./membership')
 const {
   emptyState,
   parseBackup,
@@ -123,10 +123,15 @@ function createHandler(db, services = {}, desktopOwner = null) {
       if (action === 'session') return { ok: true, accountId: owner, expiresAt: session.expiresAt }
       if (['membershipStatus', 'membershipCreateOrder', 'membershipOrder', 'membershipOrders'].includes(action)) {
         if (event.accountId !== owner) fail('AUTH', '微信身份发生变化，请重新打开小程序')
-        // 暂停新购买；保留历史订单查询、权益及支付通知处理。
-        if (action === 'membershipCreateOrder') fail('UNAVAILABLE', '会员功能暂未开放')
-        const result = await membership.handle(event, owner, desktopOwner ? null : context)
-        if (action === 'membershipStatus') { result.paymentAvailable = false; result.iosPaymentAvailable = false }
+        if (desktopOwner) fail('FORBIDDEN', '请在小青账本微信小程序内管理月卡')
+        if (action === 'membershipCreateOrder') {
+          // 旧版未展示当前权益范围。客户端参数仅供核对，价格和期限均由服务端决定。
+          const { plan, priceCents, durationDays, termsVersion } = event.args || {}
+          if (plan !== PRODUCT.id || priceCents !== PRODUCT.priceCents ||
+              durationDays !== PRODUCT.durationDays || termsVersion !== PRODUCT.termsVersion)
+            fail('TERMS_CHANGED', '月卡信息已更新，请重新打开最新版小程序并确认购买说明')
+        }
+        const result = await membership.handle(event, owner, context)
         return { ok: true, accountId: owner, ...result }
       }
       if (

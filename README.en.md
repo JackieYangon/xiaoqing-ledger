@@ -3,7 +3,7 @@
 <p align="center"><b>Record daily spending. Keep your books in sync.</b><br />A WeChat bookkeeping mini program built with uni-app, Vue 3 and TypeScript.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/releases/v1.0.5.md">v1.0.5 release notes</a></p>
 <p align="center">
-  <a href="#v161"><img src="https://img.shields.io/badge/version-1.6.1-237859?style=flat-square" alt="Version 1.6.1" /></a>
+  <a href="#v170"><img src="https://img.shields.io/badge/version-1.7.0-237859?style=flat-square" alt="Version 1.7.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">Screenshots</a> · <a href="#demo">Live demo GIF</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#deploying-cloud-development">Cloud deployment</a></p>
-<p align="center">Version 1.6.1 · Monthly budgets · Group administrators</p>
+<p align="center">Version 1.7.0 · VIP monthly pass · Monthly budgets · Group administrators</p>
 
 <a name="screenshots"></a>
 <h2 align="center">A look inside</h2>
@@ -45,11 +45,18 @@ The interface is in Simplified Chinese; this README provides English setup and u
 
 **Latest Windows download: 1.0.5.** [Download the Windows x64 installer, quickstart and SHA-256 checksums](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5), or read the [release notes](docs/releases/v1.0.5.md). The installer is unsigned. Access to the trial mini program requires trial membership.
 
+<a name="v170"></a>
+## 1.7.0
+
+- Open the **VIP monthly pass** from Home or My in the mini program. Guests can review the benefits before choosing to sign in and confirm a purchase on the pass page. Each CNY 9.90 purchase adds 30 days. Renewing early preserves the remaining time. There is no automatic renewal.
+- **The pass removes in-page ads only.** It covers personal and group ledgers for the purchasing account. WeChat may still show a splash ad at launch. The pass page shows the expiry date, purchase history and payment status.
+- After listing the product, configure server-side payments, deploy the cloud functions and set up notifications and the timer. See the [VIP pass and advertising guide](docs/membership.en.md).
+
 <a name="v161"></a>
 ## 1.6.1
 
 - Eight pages share 20 native template ad placements across their views. Each page displays at most one ad that scrolls with the content. The app does not auto-refresh ads. WeChat manages one additional optional splash ad.
-- Pass entry points and new purchases remain disabled. In-page ads appear only for signed-in accounts confirmed to have no active ad-free pass. See [advertising setup and pass details](docs/membership.en.md).
+- This version kept pass entry points and new purchases disabled. In-page ads appeared only for signed-in accounts with no active pass, as verified by the server. See [advertising setup and pass details](docs/membership.en.md).
 
 <a name="v152"></a>
 ## 1.5.2
@@ -73,6 +80,7 @@ This version introduced native template ads below page content and a startup int
 - Code-managed advertising does not load while the pass is active. See [payment and advertising setup](docs/membership.en.md).
 - Group administrators can edit other members' entries and manage roles.
 
+<a name="v105"></a>
 ## What's new in v1.0.5
 
 - A consistent green theme, cards, spacing and numeric hierarchy refresh the mini program's home, records, statistics and profile pages.
@@ -191,7 +199,7 @@ Documentation images live in `docs/images/`, outside `src/static/`, and are not 
 4. Set the function timeout to **20 seconds** and confirm it is active.
 5. Compile and sign in. Check the cloud sync page before relying on another device to retrieve records.
 
-For entry pagination, create an ascending compound index on `xq_entries.owner` and `_id` if prompted. Changing the AppID or cloud environment requires updating `.env.local`, rebuilding and redeploying.
+For entry pagination, create an ascending compound index on `xq_entries.owner` and `_id` if prompted. Changing the AppID or cloud environment requires updating `.env.local`, rebuilding and redeploying. For virtual payments, set the AppSecret only in the cloud functions' server environment. See the [VIP pass deployment guide](docs/membership.en.md).
 
 ### Background scheduler
 
@@ -237,7 +245,7 @@ pnpm package:desktop
 
 Desktop development and packaging require Node.js 22.12 or later. Set `XQ_DESKTOP_API_URL` in your local `.env.local` to the HTTPS URL of your separately deployed desktop gateway before packaging. Generated `release/` files and local configuration are not committed. The Windows installer is unsigned; packaging commands themselves do not publish it.
 
-Deploy `ledger` and the separate `desktop-gateway` in the same cloud environment. Expose only `desktop-gateway` through an HTTPS gateway; keep the original `ledger` function off anonymous HTTP endpoints. Configure `XQ_WECHAT_APP_SECRET` only in the gateway's server-side environment, never in `.env.local`, source files, the installer or a chat message. The server must be able to reach the required platform APIs and satisfy their IP allowlist settings.
+Deploy `ledger` and the separate `desktop-gateway` in the same cloud environment. For desktop access, expose `desktop-gateway` through an HTTPS gateway and keep `ledger` off anonymous HTTP endpoints. Set `XQ_WECHAT_APP_SECRET` in the gateway's server environment for desktop sign-in. Keep it out of `.env.local`, source files, the installer and chat messages. The server must be able to reach the required platform APIs and satisfy their IP allowlist settings.
 
 Desktop sign-in obtains a one-time mini program code. Scan it on a phone, compare the six-digit code shown on both devices and explicitly confirm sign-in. The desktop then receives a separate, short-lived session for the same account and books. Set `XQ_MINI_ENV` to `release`, `trial` or `develop`, and ensure that the corresponding mini program version includes `pages/desktop-login/index`.
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SessionNotice from '@/components/SessionNotice.vue'
-// import MembershipCard from '@/components/MembershipCard.vue'
+// #ifdef MP-WEIXIN
+import MembershipCard from '@/components/MembershipCard.vue'
+// #endif
 import LedgerAd from '@/components/LedgerAd.vue'
 import { APP_VERSION } from '@/config/version'
 import { useNavigationIcons } from '@/services/navigation'
@@ -66,7 +68,9 @@ async function chooseBook(e: any) {
           <button v-else class="text-btn profile-action" @tap="toLogin">登录 ›</button>
         </view>
       </view>
-      <!-- 会员入口暂时停用：<MembershipCard /> -->
+      <!-- #ifdef MP-WEIXIN -->
+      <MembershipCard />
+      <!-- #endif -->
       <view class="card account-card">
         <view class="row">
           <text class="section heading">{{ currentBookName }}</text>

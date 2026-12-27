@@ -2,7 +2,9 @@ const crypto = require('node:crypto')
 const { readUser, ensureUser } = require('./users')
 const { paymentConfig, configured, createPaymentProvider, paymentData, paymentError } = require('./payment')
 
-const PRODUCT = Object.freeze({ id: 'ad_free_month', name: '免广告月卡', priceCents: 990, durationDays: 30 })
+const PRODUCT = Object.freeze({
+  id: 'ad_free_month', name: 'VIP 月卡（免页内广告）', priceCents: 990, durationDays: 30, termsVersion: 1,
+})
 const DURATION = PRODUCT.durationDays * 86400000
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex')
 const unwrap = (value) => value && Object.hasOwn(value, 'result') ? value.result : value
@@ -50,10 +52,10 @@ function createMembership(db, options = {}) {
   const orders = db.collection('xq_orders')
   async function status(owner) {
     const user = await ensureUser(db, owner)
-    return { membership: membershipOf(user, now()), product: PRODUCT,
-      paymentAvailable: config.enabled && configured(config),
-      iosPaymentAvailable: config.enabled && configured(config) && config.iosEnabled,
-      serverTime: now() }
+    const serverTime = now()
+    const paymentAvailable = config.enabled && configured(config)
+    return { membership: membershipOf(user, serverTime), product: PRODUCT,
+      paymentAvailable, iosPaymentAvailable: paymentAvailable && config.iosEnabled, serverTime }
   }
   async function ownedOrder(owner, id) {
     checkOrderId(id)
@@ -62,7 +64,7 @@ function createMembership(db, options = {}) {
     return order
   }
   async function create(owner, context, args) {
-    if (!config.enabled || !configured(config)) reject('PAYMENT_UNAVAILABLE', '免广告月卡暂不可购买，请稍后再试')
+    if (!config.enabled || !configured(config)) reject('PAYMENT_UNAVAILABLE', 'VIP 月卡暂未开放购买，已有权益不受影响')
     if (!context?.OPENID || hash(config.appid + ':' + context.OPENID) !== owner)
       reject('FORBIDDEN', '请在小青账本微信小程序内购买')
     if (!/^[a-zA-Z0-9_-]{12,100}$/.test(args.requestId || '')) reject('VALIDATION', '购买请求无效')
@@ -135,6 +137,13 @@ function createMembership(db, options = {}) {
       return order
     }))
   }
+  async function queryPayment(order) {
+    const { order: result } = await provider.query(order)
+    if (!result || result.order_id !== order.id || result.order_fee !== order.priceCents ||
+        result.env_type !== 1 || ![0, 7].includes(result.order_type))
+      reject('PAYMENT_MISMATCH', '查单结果与订单不一致，请联系维护者')
+    return result
+  }
   async function refund(event) {
     const id = event.MchOrderId
     checkOrderId(id)
@@ -142,13 +151,25 @@ function createMembership(db, options = {}) {
     if (event.Env !== undefined && event.Env !== 0) reject('PAYMENT_MISMATCH', '退款环境不一致')
     if (event.RetCode !== 0) return
     if (typeof event.WxRefundId !== 'string' || !event.WxRefundId || !event.MchRefundId ||
+      typeof event.WxOrderId !== 'string' || !event.WxOrderId ||
       !Number.isSafeInteger(event.RefundFee) || event.RefundFee <= 0)
       reject('VALIDATION', '退款信息无效')
+    // 旧通知曾把微信支付商户单号记入 wxOrderId。仅在查单确认两个编号属于同一笔订单时兼容。
+    const original = await get(orders.doc(id))
+    if (!original || original.openid !== event.OpenId) reject('PAYMENT_MISMATCH', '退款账号不一致')
+    let legacyChannel
+    if (original.wxOrderId && original.wxOrderId !== event.WxOrderId) {
+      const result = await queryPayment(original)
+      if (result.channel_order_id !== original.wxOrderId || result.wx_order_id !== event.WxOrderId)
+        reject('PAYMENT_MISMATCH', '退款单号与支付订单不一致')
+      legacyChannel = result.channel_order_id
+    }
     await db.runTransaction(async (tx) => {
       const ref = tx.collection('xq_orders').doc(id), order = await get(ref)
       const receiptRef = tx.collection('xq_requests').doc('vrefund_' + hash(event.WxRefundId))
       const receipt = await get(receiptRef)
-      if (!order || order.openid !== event.OpenId || (order.wxOrderId && event.WxOrderId !== order.wxOrderId))
+      if (!order || order.openid !== event.OpenId ||
+          (order.wxOrderId && event.WxOrderId !== order.wxOrderId && order.wxOrderId !== legacyChannel))
         reject('PAYMENT_MISMATCH', '退款信息与订单不一致')
       if (receipt) {
         if (receipt.orderId !== id || receipt.cents !== event.RefundFee) reject('PAYMENT_MISMATCH', '退款通知不一致')
@@ -195,11 +216,7 @@ function createMembership(db, options = {}) {
       return true
     }))
     if (!claimed) return get(orders.doc(order.id))
-    const data = await provider.query(order)
-    const result = data.order
-    if (!result || result.order_id !== order.id || result.order_fee !== order.priceCents ||
-      result.env_type !== 1 || ![0, 7].includes(result.order_type))
-      reject('PAYMENT_MISMATCH', '查单结果与订单不一致，请联系维护者')
+    const result = await queryPayment(order)
     if (result.status === 2) {
       if (!Number.isSafeInteger(result.paid_fee) || result.paid_fee !== order.priceCents || !result.wx_order_id)
         reject('PAYMENT_MISMATCH', '付款金额或单号异常')
@@ -245,22 +262,21 @@ function createMembership(db, options = {}) {
       const goods = event.GoodsInfo || {}
       if (goods.ActualPrice !== PRODUCT.priceCents || goods.OrigPrice !== PRODUCT.priceCents)
         reject('PAYMENT_MISMATCH', '付款金额不一致')
-      let wxOrderId = event.WeChatPayInfo?.MchOrderNo || ''
-      if (!wxOrderId) {
-        checkOrderId(event.OutTradeNo)
-        const order = await get(orders.doc(event.OutTradeNo))
-        if (!order || order.openid !== event.OpenId || order.productId !== goods.ProductId || goods.Quantity !== 1)
-          reject('PAYMENT_MISMATCH', '付款信息不一致')
-        if (order.status === 'refunded') return
-        const { order: result } = await provider.query(order)
-        if (!result || result.order_id !== order.id || result.order_fee !== order.priceCents ||
-          result.paid_fee !== order.priceCents || result.env_type !== 1 ||
-          ![0, 7].includes(result.order_type) || ![2, 3, 4].includes(result.status) || !result.wx_order_id)
-          reject('PAYMENT_MISMATCH', '付款信息尚未确认')
-        wxOrderId = result.wx_order_id
-      }
+      checkOrderId(event.OutTradeNo)
+      const order = await get(orders.doc(event.OutTradeNo))
+      if (!order || order.openid !== event.OpenId || order.productId !== goods.ProductId || goods.Quantity !== 1)
+        reject('PAYMENT_MISMATCH', '付款信息不一致')
+      if (order.status === 'refunded') return
+      // 渠道商户单号、微信支付交易号和微信内部单号是不同字段。与主动查单统一用内部单号去重。
+      const result = await queryPayment(order)
+      const channel = event.WeChatPayInfo
+      if (result.paid_fee !== order.priceCents || ![2, 3, 4].includes(result.status) || !result.wx_order_id ||
+          (channel?.MchOrderNo && result.channel_order_id && channel.MchOrderNo !== result.channel_order_id) ||
+          (channel?.TransactionId && result.wxpay_order_id && channel.TransactionId !== result.wxpay_order_id))
+        reject('PAYMENT_MISMATCH', '付款信息尚未确认')
+      if (order.status === 'paid' && order.wxOrderId && order.wxOrderId === result.channel_order_id) return
       await fulfill(event.OutTradeNo, { openid: event.OpenId, priceCents: goods.ActualPrice, env: event.Env,
-        productId: goods.ProductId, quantity: goods.Quantity, wxOrderId,
+        productId: goods.ProductId, quantity: goods.Quantity, wxOrderId: result.wx_order_id,
         paidAt: Number.isSafeInteger(event.WeChatPayInfo?.PaidTime) ? event.WeChatPayInfo.PaidTime * 1000 : now() })
       return
     }

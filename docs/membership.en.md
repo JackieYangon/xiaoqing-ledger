@@ -1,8 +1,19 @@
-# Advertising setup and ad-free passes
+# VIP monthly pass and advertising setup
 
 [简体中文](membership.md) · [README](../README.en.md)
 
-## Advertising in v1.6.1
+## VIP monthly pass in v1.7.0
+
+Open the **VIP monthly pass** from Home or My in the WeChat mini program. Guests can review the benefits before signing in. Once signed in, check the product and price on the pass page, then confirm the purchase through WeChat. Signing in does not place an order.
+
+**Each CNY 9.90 purchase removes in-page ads for 30 days. WeChat may still show a splash ad at launch.**
+
+- Purchases are one-time payments with no automatic renewal. The 30 days (30 × 24 hours) start when the server confirms payment and activates the pass. An early renewal adds 30 days to the current expiry. If the pass has expired, a new term starts at activation.
+- The pass covers personal and group ledgers for the purchasing account. Sign in with the same account on another phone to restore it. Other group members need their own passes.
+- The pass page shows the expiry date and order history. If the pass has not appeared after payment, refresh the page or check the order status. Contact support with the order number if needed. Avoid paying again while confirmation is pending.
+- H5 supports previews only. Purchases require a WeChat client that supports virtual payments. Apple devices require iOS 15 or later, WeChat 8.0.68 or later and a mainland China App Store account. The operator must also enable Apple IAP in the console and the corresponding server setting.
+
+## Advertising setup
 
 The app supports 20 in-page [native template ads](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/ad/custom-ad.html) and one optional splash ad managed by WeChat.
 
@@ -12,7 +23,7 @@ The app supports 20 in-page [native template ads](https://developers.weixin.qq.c
 
 ### In-page placements
 
-Each of the eight pages displays at most one ad. It scrolls with the content, and the app does not auto-refresh it. Ads load only after the server confirms that a signed-in account has no active pass. Guests and accounts with pending or failed checks see no in-page ads. The entry editor, sign-in, desktop sign-in confirmation, profile editor, backup, cloud sync and ad-free pass pages have no in-page placements.
+Each of the eight pages displays at most one ad. It scrolls with the content, and the app does not auto-refresh it. Ads load only after the server confirms that a signed-in account has no active pass. Guests and accounts with pending or failed checks see no in-page ads. The entry editor, sign-in, desktop sign-in confirmation, profile editor, backup, cloud sync and VIP pass pages have no in-page placements.
 
 Use an in-feed template for the four Records views and a compact horizontal image-and-text template for the other 16 views. Choose from the templates available to your account. The suggested names below match the Chinese setup guide.
 
@@ -41,13 +52,7 @@ Use an in-feed template for the four Records views and a compact horizontal imag
 
 ### Scenario 21 · WeChat splash ad
 
-Set `XQ_AD_SPLASH_ENABLED=true` only if splash ads are available and enabled for your account in the WeChat console. The default is `false`. The flag only enables a [splash status check](https://developers.weixin.qq.com/miniprogram/dev/api/ad/wx.getShowSplashAdStatus.html) at launch. It requires no unit ID and does not trigger an interstitial. WeChat decides whether to show a splash ad. The client cannot force it to appear or guarantee suppression for pass holders. To turn it off, disable it in the console, reset the local flag to `false` and rebuild.
-
-## Ad-free passes (purchases paused)
-
-Pass entry points and new purchases remain disabled. Existing orders and entitlements are retained. Configuring in-page ads does not enable purchases. Before resuming sales, disable smart ads and splash ads in the console, verify ad suppression for pass holders and restore both the client purchase flow and server order creation.
-
-CNY 9.90 buys 30 × 24 hours without automatic renewal. Entitlement belongs to the signed-in account and follows it across phones. Group members do not share it. Renewal adds 30 days from the later of server fulfillment time or the existing expiry. When enabled, Home and My open the same pass page with expiry, purchase history, order checks and support. Only server-confirmed payment grants access. H5 is a preview. Purchase requires a compatible WeChat mini program client, with Apple IAP enabled separately for iOS.
+Splash ads can stay enabled in the WeChat console. If enabled, change `XQ_AD_SPLASH_ENABLED` from its default of `false` to `true` and rebuild. The flag only enables a [splash status check](https://developers.weixin.qq.com/miniprogram/dev/api/ad/wx.getShowSplashAdStatus.html) at launch. It requires no unit ID and does not trigger an interstitial. WeChat controls splash ads, which are outside the scope of the VIP pass. If you disable them in the console, reset the local flag to `false` and rebuild.
 
 ## Database
 
@@ -57,7 +62,7 @@ Existing `xq_books/profile_*` records migrate on access while preserving origina
 
 ## Server configuration
 
-Configure these only in the cloud functions' server environment, never frontend files, `.env.local`, Git or chat:
+After listing the product, configure payments in the cloud functions' server environment. Set `XQ_AD_MODE=managed` on both the client and server. Keep payment parameters and credentials on the server and out of frontend files, `.env.local`, Git and chat.
 
 | Variable | Purpose |
 | --- | --- |
@@ -71,18 +76,25 @@ Configure these only in the cloud functions' server environment, never frontend 
 | `XQ_VPAY_NOTIFY_TOKEN` | Message-push Token |
 | `XQ_VPAY_NOTIFY_AES_KEY` | Message-push EncodingAESKey |
 
-Use the same AppID as the existing project/product. Missing configuration blocks purchase signing.
+Use the same `XQ_APP_ID` as the mini program that owns the product. The server signs payment requests only when the required configuration is complete and purchases are enabled.
+
+New orders require the pass terms introduced in 1.7.0. The client must send matching values for `plan` (`ad_free_month`), `priceCents` (990), `durationDays` (30) and `termsVersion` (1). The app uses `plan` internally. Set the WeChat product ID separately in `XQ_VPAY_PRODUCT_ID`. The server determines the amount and duration from its own product configuration. Older clients that omit these fields or submit different terms must update before placing a new order. Existing orders and previously granted benefits remain valid.
 
 ## Deployment
 
-1. Create the two collections and publish a CNY 9.90 pass product in the WeChat console.
-2. Run `pnpm build:cloud`, `pnpm build:desktop-gateway` and `pnpm build:payment-notify`; deploy all three functions to the same environment.
-3. Keep ledger off anonymous HTTP. Give payment-notify its own HTTPS endpoint; it verifies encrypted WeChat messages before processing them.
-4. Configure the callback URL, matching Token/AES key, **safe/encrypted mode and JSON format**, and subscribe to fulfillment, refund-result and complaint notifications. Do not configure the optional iOS refund-inquiry event for this implementation; final refund results are handled through refund notifications.
-5. Upload the five-minute `ledgerRecurring` trigger from `ledger/config.json` for recurring entries and payment recovery. Configure server variables, confirm the advertising switch and iOS capability, then rebuild/upload the mini program. Follow order status checks to confirm fulfillment and account recovery.
+1. Check both collections and their access settings. Verify that the published VIP pass costs CNY 9.90, matches `XQ_VPAY_PRODUCT_ID` and clearly states that it removes in-page ads only.
+2. Run `pnpm build:cloud`, `pnpm build:desktop-gateway` and `pnpm build:payment-notify`. Deploy `ledger`, `desktop-gateway` and `payment-notify` to the same cloud environment.
+3. Configure the server variables for `ledger` and `payment-notify`. Both functions need `XQ_WECHAT_APP_SECRET` and `XQ_VPAY_APP_KEY` to query WeChat orders. Keep `ledger` off anonymous HTTP. Give `payment-notify` its own HTTPS endpoint. It verifies and decrypts fulfillment messages and checks the payment against the WeChat order.
+4. Configure the callback URL, matching Token and EncodingAESKey, **safe/encrypted mode and JSON format**. Subscribe to fulfillment, refund-result and complaint notifications. Refund notifications provide the final result, so the optional iOS refund-inquiry event is unnecessary here.
+5. Upload the five-minute `ledgerRecurring` trigger from `cloudfunctions/ledger/config.json` for recurring entries and payment recovery. Check the cloud logs to confirm that the trigger runs.
+6. After configuring advertising and payments, enable purchases on the server, rebuild the mini program and upload it. Verify the product, payment notifications, order status and pass benefits in a trial build before release.
 
-The notification build copies shared modules; generated files are ignored. Order checks and the five-minute trigger recover lost notifications and retry delivery acknowledgements. Add `xq_orders` indexes on `owner ASC, type ASC, createdAt DESC` and `paymentSync ASC, queryAfter ASC`. Duplicate notifications cannot extend membership twice, and refunds reclaim the corresponding entitlement. Support handles refunds with the relevant payment channel; iOS users apply through App Store purchase history. A refund request is not a confirmed refund.
+The notification build copies shared modules into the function directory. Keep the generated files out of Git. Order checks and the five-minute trigger recover lost notifications and retry delivery acknowledgements. Add `xq_orders` indexes on `owner ASC, type ASC, createdAt DESC` and `paymentSync ASC, queryAfter ASC`. Duplicate notifications cannot extend membership twice. A confirmed refund reclaims the corresponding entitlement. Contact support about refunds or use App Store purchase history on iOS.
 
-Before enabling purchases, verify ordinary/paid-account advertising, cancellation, exactly-once fulfillment, foreground recovery, renewal, refunds and account switching on real devices. Operators must confirm real payment/refund actions; simulated tests do not perform real transactions.
+## Release checks
 
-References: [virtual payment](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment), [order query](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order), [message push](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html).
+On a real device, verify that an ordinary account can load in-page ads and a VIP account sees none in either personal or group ledgers. WeChat may show a splash ad to either account.
+
+Check cancellation, exactly-once fulfillment, foreground recovery, renewal, the return of in-page ads after expiry, refunds and account switching. Operators must confirm real payments and refunds. Simulated tests do not perform real transactions.
+
+See the WeChat documentation for [virtual payments](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/virtual-payment), [order queries](https://developers.weixin.qq.com/miniprogram/dev/server/API/VirtualPayment/api_query_order) and [message push](https://developers.weixin.qq.com/miniprogram/dev/framework/server-ability/message-push.html).

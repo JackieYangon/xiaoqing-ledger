@@ -97,6 +97,7 @@ function setupPage(filename, env, props = {}, globals = {}) {
   const script = compileScript(descriptor, { id: filename })
   const exports = {}
   const resolve = (request) => {
+    if (env.modules?.[request]) return env.modules[request]
     if (request === 'vue') return vue
     if (request === '@dcloudio/uni-app') return {
       onLoad: (hook) => hooks.load.push(hook), onShow: (hook) => hooks.show.push(hook),
@@ -108,7 +109,7 @@ function setupPage(filename, env, props = {}, globals = {}) {
     }
     if (request === '@/services/navigation') return { useNavigationIcons() {} }
     if (request === '@/services/ledger') return env.service
-    if (['@/components/BillList.vue', '@/components/GuestNotice.vue', '@/components/SessionNotice.vue', '@/components/MonthlyCashflowChart.vue', '@/components/LedgerAd.vue'].includes(request)) return {}
+    if (['@/components/BillList.vue', '@/components/GuestNotice.vue', '@/components/SessionNotice.vue', '@/components/MonthlyCashflowChart.vue', '@/components/LedgerAd.vue', '@/components/MembershipCard.vue'].includes(request)) return {}
     if (request === '@/core/ledger' || request.endsWith('/core/ledger.ts')) return core
     if (request === '@/core/insights' || request.endsWith('/core/insights.ts')) return loadCore('insights')
     throw new Error(`Unexpected import in ${filename}: ${request}`)
@@ -127,6 +128,56 @@ function setupPage(filename, env, props = {}, globals = {}) {
   return { page, hooks, emitted, stop: () => scope.stop() }
 }
 const settle = async () => { await vue.nextTick(); await Promise.resolve(); await vue.nextTick() }
+
+async function checkVipPage() {
+  const env = environment(), actions = []
+  const authenticated = vue.ref(false), available = vue.ref(false)
+  const canPurchase = vue.computed(() => authenticated.value && available.value)
+  const loadConfig = (name) => {
+    const exports = {}
+    vm.runInNewContext(ts.transpileModule(fs.readFileSync(`src/config/${name}.ts`, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    }).outputText, { exports })
+    return exports
+  }
+  env.modules = {
+    '@/config/features': loadConfig('features'),
+    '@/config/membership': loadConfig('membership'),
+    '@/services/cloud-transport': { cloudEnabled: true },
+    '@/services/auth': {
+      authenticated, ensureSession: async () => authenticated.value,
+      login: async () => { actions.push('login'); authenticated.value = true; return true },
+    },
+    '@/services/membership': {
+      canPurchase, purchaseBusy: vue.ref(false),
+      refreshMembership: async () => actions.push('status'),
+      recoverMembershipPurchase: async () => actions.push('recover'),
+      loadMembershipOrders: async () => actions.push('orders'),
+      purchaseMembership: async () => actions.push('buy'),
+    },
+  }
+  assert.equal(env.modules['@/config/features'].MEMBERSHIP_ENABLED, true)
+  assert.equal(env.modules['@/config/membership'].VIP_PRICE, '9.90')
+  for (const name of ['home', 'about']) {
+    const source = fs.readFileSync(`src/pages/${name}/index.vue`, 'utf8')
+    assert.match(source.replace(/<!--[\s\S]*?-->/g, ''), /<MembershipCard\s*\/>/)
+  }
+  const file = 'src/pages/membership/index.vue'
+  const template = parse(fs.readFileSync(file, 'utf8')).descriptor.template.content
+  assert.match(template, /仅免小程序页内广告[\s\S]*微信启动封面广告仍可能展示[\s\S]*@tap="buy"/)
+  const mounted = setupPage(file, env)
+  await mounted.hooks.show[0]()
+  await mounted.page.buy()
+  assert.deepEqual(actions, [], 'browsing as a guest never logs in or pays')
+  await mounted.page.signIn()
+  assert.deepEqual(actions, ['login', 'status', 'recover', 'orders'], 'sign-in only loads the account')
+  await mounted.page.buy()
+  assert.ok(!actions.includes('buy'), 'unavailable payment cannot be started')
+  available.value = true
+  await Promise.all([mounted.page.buy(), mounted.page.buy()])
+  assert.equal(actions.filter(a => a === 'buy').length, 1, 'one explicit purchase on repeated taps')
+  mounted.stop()
+}
 
 function checkHomeBudget() {
   const initial = fixture()
@@ -441,6 +492,7 @@ async function checkDesktopBudget() {
   assert.equal(chart.page.selected.value, undefined)
   assert.equal(chart.page.lines.value.length, 0)
   chart.stop()
+  await checkVipPage()
   checkHomeBudget()
   await checkMiniBudget()
   await checkMiniRecordsAndStats()

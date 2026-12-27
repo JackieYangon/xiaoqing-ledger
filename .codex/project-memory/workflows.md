@@ -123,10 +123,10 @@ pnpm build:desktop-gateway
 - 当时缺少 Windows NSIS 打包工具，未尝试 EXE 构建；这不代表当前 Windows 任务不能打包。当前 r1 安装包制作状态以 status.md 最新证据为准。
 - 构建成功、附件下载完整、安装卸载成功、完整扫码同步成功是不同验收层级；模拟测试或模拟器登录不能代替全部实际体验。
 
-## 免广告月卡部署补充（2026-12-05）
+## VIP 月卡部署补充（2026-12-27）
 
 - 新增xq_users和xq_orders，均设仅管理员可读写；保留原三集合及旧profile。真实云端创建需要在部署环境执行，源码修改不等于集合已经存在。
-- **2026-12-26 更新**：按 docs/membership.md 和 .env.example 对照 20 个页内位置，在 .env.local 填写对应 ID。默认 smart，关闭平台智能接入后再切换 XQ_AD_MODE=managed，按后台实际开通状态配置 XQ_AD_SPLASH_ENABLED 并重新构建。封面状态查询不能开启或关闭平台投放。会员购买仍停用，恢复前还需关闭封面并核验权益。
+- **2026-12-27 更新**：按 docs/membership.md 和 .env.example 对照 20 个页内位置，在 .env.local 填写对应 ID。默认 smart，关闭平台智能接入后切换 XQ_AD_MODE=managed，按后台实际开通状态配置 XQ_AD_SPLASH_ENABLED 并重新构建。月卡仅免页内广告，微信封面保留。先更新云端商品条款和支付配置，再用新客户端核验登录、开通、续购、退款和到期。旧客户端不能创建新订单，已有权益仍可核验。
 - 支付密钥只在服务端环境设置。执行build:cloud、build:desktop-gateway、build:payment-notify后部署三函数；只支付通知函数使用安全模式JSON HTTP推送，ledger保持非匿名。更新ledgerRecurring触发器并建立订单索引。
 - 独立支付通知不订阅可选iOS退款问询，接收最终退款结果。完整变量、事件与上线步骤见docs/membership.md及英文译本。
 - 新增users、membership、membership-client测试。构建通知副本必须先于测试身份设置，防止合成测试AppID污染真实本地配置；所有真实值和生成副本继续忽略。

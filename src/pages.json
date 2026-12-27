@@ -81,7 +81,7 @@
     },
     {
       "path": "pages/membership/index",
-      "style": { "navigationBarTitleText": "免广告月卡" }
+      "style": { "navigationBarTitleText": "VIP 月卡" }
     },
     {
       "path": "pages/desktop-login/index",

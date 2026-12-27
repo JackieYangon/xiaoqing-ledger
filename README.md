@@ -3,7 +3,7 @@
 <p align="center"><b>把日子，记清楚。</b><br />基于 uni-app、Vue 3 和 TypeScript 的微信记账小程序。</p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <p align="center">
-  <a href="#v161"><img src="https://img.shields.io/badge/version-1.6.1-237859?style=flat-square" alt="版本 1.6.1" /></a>
+  <a href="#v170"><img src="https://img.shields.io/badge/version-1.7.0-237859?style=flat-square" alt="版本 1.7.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">界面预览</a> · <a href="#demo">操作演示</a> · <a href="#主要功能">功能介绍</a> · <a href="#启动">快速开始</a> · <a href="#微信云开发">云端部署</a></p>
-<p align="center">版本 1.6.1 · 月度预算 · 群组管理员</p>
+<p align="center">版本 1.7.0 · VIP 月卡 · 月度预算 · 群组管理员</p>
 
 <a name="screenshots"></a>
 <h2 align="center">界面预览</h2>
@@ -45,11 +45,18 @@
 
 **最新 Windows 下载：1.0.5。** [下载 Windows x64 安装包、使用说明和 SHA-256 校验文件](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5)，或查看[发布说明](docs/releases/v1.0.5.md)。安装包未签名；使用小程序体验版时需要体验成员权限。
 
+<a name="v170"></a>
+## 1.7.0
+
+- 在小程序首页或「我的」打开 **VIP 月卡**。游客可以先查看权益，主动登录后在月卡页确认购买。每次 9.90 元，开通后生效 30 天，提前续购可累加 30 天，到期不自动扣费。
+- **月卡仅免页内广告。** 同一账号在个人和群组账本中均可享受。打开小程序时，微信仍可能展示封面广告。月卡页可查看到期时间、购买记录并核对付款结果。
+- 上架商品后，还需完成服务端支付配置、云函数部署、通知和触发器设置。详见[VIP 月卡与广告接入](docs/membership.md)。
+
 <a name="v161"></a>
 ## 1.6.1
 
 - 8 个页面按视图切换 20 个原生模板广告位，每页最多显示一处，随内容滚动，不自动刷新。另有 1 个由微信后台管理的可选封面广告场景。
-- 会员入口与新购买仍暂停。自主接入的页内广告仅对已登录且确认无有效免广告权益的账号展示。切换方式与各位置的配置见[广告接入与月卡说明](docs/membership.md)。
+- 此版本暂停了会员入口和新购买。自主接入的页内广告仅对已登录且确认无有效免广告权益的账号展示。切换方式与各位置的配置见[广告接入与月卡说明](docs/membership.md)。
 
 <a name="v152"></a>
 ## 1.5.2
@@ -70,7 +77,7 @@
 - 此版本在首页与「我的」加入了免广告月卡入口。月卡每 30 天 9.90 元，单次购买、不自动续费，续购从当前时间与原到期时间中较晚者起延长。
 - 月卡页展示个人权益有效期、购买记录与订单状态，支持付款后重新查询确认；同一账号换手机可恢复权益，群组成员各自购买。
 - 用户资料及会员权益独立存入 `xq_users`，购买记录存入 `xq_orders`；旧资料兼容迁移，原账号和账单关联保留。
-- 广告位支持代码控制，会员有效期内不加载广告。配置方法见[免广告月卡与广告部署](docs/membership.md)。
+- 此版本支持代码控制的广告位，会员有效期内不加载这些广告。配置方法见[VIP 月卡与广告部署](docs/membership.md)。
 - 群组创建者默认为管理员，可编辑其他成员账单并调整其他人的管理员或成员身份。
 
 <a name="v105"></a>

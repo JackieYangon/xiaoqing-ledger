@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SessionNotice from '@/components/SessionNotice.vue'
-// import MembershipCard from '@/components/MembershipCard.vue'
+// #ifdef MP-WEIXIN
+import MembershipCard from '@/components/MembershipCard.vue'
+// #endif
 import LedgerAd from '@/components/LedgerAd.vue'
 import { useNavigationIcons } from '@/services/navigation'
 useNavigationIcons()
@@ -106,7 +108,6 @@ onShow(refresh)
           </view>
         </view>
       </view>
-      <!-- 会员入口暂时停用：<MembershipCard /> -->
       <button class="primary add" @tap="openEntry()"><text class="add-symbol">＋</text>记一笔</button>
       <view class="card budget-card" @tap="navigate('budget')">
         <view class="row">
@@ -127,6 +128,9 @@ onShow(refresh)
           {{ categoryWarnings.map((e) => e.name).join('、') }}分类已超支
         </view>
       </view>
+      <!-- #ifdef MP-WEIXIN -->
+      <MembershipCard />
+      <!-- #endif -->
       <view class="quick-links">
         <button @tap="navigate('budget')"><text class="shortcut-icon mint">¥</text><text>预算</text></button>
         <button @tap="navigate('categories')"><text class="shortcut-icon blue">分</text><text>分类</text></button>

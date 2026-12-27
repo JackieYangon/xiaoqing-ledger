@@ -1,4 +1,5 @@
 import { MEMBERSHIP_ENABLED } from '@/config/features'
+import { VIP_PLAN } from '@/config/membership'
 import { computed, ref, watch } from 'vue'
 import {
   authenticated, authenticatedCall, currentUser, ensureSession,
@@ -22,15 +23,30 @@ export const purchaseBusy = ref(false)
 export const purchaseNotice = ref('')
 export const membershipOrders = ref<MembershipOrder[]>([])
 export const nextOrdersBefore = ref<number | null>(null)
-const configuredPayment = ref(false), configuredIOS = ref(false)
+const configuredPayment = ref(false), configuredIOS = ref(false), productMatches = ref(false)
 let generation = 0, refreshTask: Promise<void> | null = null
 let expiryTimer: ReturnType<typeof setTimeout> | undefined
+let followUpTimer: ReturnType<typeof setTimeout> | undefined
+const confirmingOrder = ref('')
 const expiresAt = computed(() => membership.value.expiresAt)
 export const adFree = computed(() => authenticated.value && membershipReady.value && membership.value.active)
 // An unverified account must never briefly show an ad to a paying member.
-export const shouldShowAds = computed(() => authenticated.value && membershipReady.value && !adFree.value)
-export const isIOS = computed(() => {
-  try { return uni.getSystemInfoSync().platform === 'ios' } catch { return false }
+export const shouldShowAds = computed(() => authenticated.value && membershipReady.value &&
+  !purchaseBusy.value && !confirmingOrder.value && !adFree.value)
+const systemInfo = computed(() => {
+  try { return uni.getSystemInfoSync() } catch { return null }
+})
+export const isIOS = computed(() => systemInfo.value?.platform === 'ios')
+const iosUpdateReason = computed(() => {
+  if (!isIOS.value) return ''
+  const os = /^iOS\s*(\d+)/i.exec(systemInfo.value?.system || '')
+  if (os && Number(os[1]) < 15) return '请将系统升级至 iOS 15 或更高版本后购买'
+  let version = systemInfo.value?.version || ''
+  try { version = wx.getAppBaseInfo?.().version || version } catch { /* 旧版微信沿用系统信息里的微信版本。 */ }
+  const parts = /^(\d+)\.(\d+)\.(\d+)/.exec(version)
+  if (!parts) return ''
+  const [major, minor, patch] = parts.slice(1).map(Number)
+  return major < 8 || (major === 8 && minor === 0 && patch < 68) ? '请将微信升级至 8.0.68 或更高版本后购买' : ''
 })
 export const paymentSupported = computed(() => {
   if (!cloudEnabled) return false
@@ -41,18 +57,19 @@ export const paymentSupported = computed(() => {
   return false
   // #endif
 })
-export const canPurchase = computed(() => MEMBERSHIP_ENABLED && authenticated.value && membershipReady.value &&
-  configuredPayment.value && hasConfiguredAds && paymentSupported.value && (!isIOS.value || configuredIOS.value))
 export const purchaseUnavailableReason = computed(() => {
   if (!MEMBERSHIP_ENABLED) return '会员功能暂未开放'
-  if (!cloudEnabled) return '请在微信小程序中开通免广告月卡'
-  if (!authenticated.value) return '登录后即可查看和购买免广告权益'
+  if (!cloudEnabled) return '请在微信小程序中开通 VIP 月卡'
+  if (!authenticated.value) return '登录后即可查看和购买 VIP 月卡'
   if (!membershipReady.value) return membershipError.value || '正在确认会员权益'
-  if (!configuredPayment.value || !hasConfiguredAds) return '免广告月卡暂未开放购买'
+  if (!configuredPayment.value || !hasConfiguredAds) return 'VIP 月卡暂未开放购买'
+  if (!productMatches.value) return '月卡商品信息已更新，请更新小程序后再购买'
   if (isIOS.value && !configuredIOS.value) return '当前暂未开放苹果端购买'
+  if (iosUpdateReason.value) return iosUpdateReason.value
   if (!paymentSupported.value) return '当前微信版本不支持购买，请升级微信后重试'
   return ''
 })
+export const canPurchase = computed(() => !purchaseUnavailableReason.value)
 export function formatMembershipDate(value: number | null | undefined) {
   if (!value) return ''
   // Display the same explicit time zone on every device.
@@ -63,12 +80,14 @@ export const membershipExpiryLabel = computed(() => formatMembershipDate(expires
 function reset() {
   generation++
   if (expiryTimer) clearTimeout(expiryTimer)
+  stopFollowUp()
   refreshTask = null
   membership.value = { active: false, expiresAt: null }
   membershipReady.value = false
   membershipError.value = ''
   configuredPayment.value = false
   configuredIOS.value = false
+  productMatches.value = false
   membershipOrders.value = []
   nextOrdersBefore.value = null
   purchaseBusy.value = false
@@ -95,8 +114,11 @@ function adopt(result: any) {
   membership.value = { active: m.active && remaining > 0, expiresAt: m.expiresAt }
   membershipReady.value = true
   membershipError.value = ''
-  if (typeof result.paymentAvailable === 'boolean') configuredPayment.value = result.paymentAvailable
-  if (typeof result.iosPaymentAvailable === 'boolean') configuredIOS.value = result.iosPaymentAvailable
+  configuredPayment.value = result.paymentAvailable === true
+  configuredIOS.value = result.iosPaymentAvailable === true
+  const product = result.product
+  productMatches.value = product?.id === VIP_PLAN.plan && product.priceCents === VIP_PLAN.priceCents &&
+    product.durationDays === VIP_PLAN.durationDays && product.termsVersion === VIP_PLAN.termsVersion
   if (membership.value.active) {
     // Refresh long durations in bounded intervals; a timestamp is never trusted as a local purchase.
     expiryTimer = setTimeout(() => {
@@ -109,15 +131,16 @@ export function refreshMembership(): Promise<void> {
   if (refreshTask) return refreshTask
   const attempt = generation, owner = currentUser.value?.accountId
   if (!owner || !cloudEnabled) return Promise.resolve()
-  const task = (async () => {
+  let task!: Promise<void>
+  task = (async () => {
     try {
-      if (!(await ensureSession())) return
+      if (!(await ensureSession()) || refreshTask !== task) return
       check(owner, attempt)
       const result = await request('membershipStatus')
       check(owner, attempt)
-      adopt(result)
+      if (refreshTask === task) adopt(result)
     } catch (e) {
-      if (generation === attempt && currentUser.value?.accountId === owner) {
+      if (refreshTask === task && generation === attempt && currentUser.value?.accountId === owner) {
         membershipReady.value = false
         membershipError.value = e instanceof Error ? e.message : '会员权益暂时无法确认，请重试'
       }
@@ -140,43 +163,88 @@ export async function loadMembershipOrders(more = false) {
 }
 function pendingKey(owner: string) { return `xiaoqing.membership.pending.${CLOUD_ENV}.${owner}` }
 function readPending(owner: string): PendingPurchase | null {
-  const raw = uni.getStorageSync(pendingKey(owner))
-  if (!raw) return null
-  const value = typeof raw === 'string' ? JSON.parse(raw) : raw
-  if (!value || typeof value.requestId !== 'string' || !/^[a-zA-Z0-9_-]{12,100}$/.test(value.requestId) ||
-      (value.orderId !== undefined && typeof value.orderId !== 'string'))
-    throw new Error('有一笔购买记录暂时无法读取，请联系客服核对后再购买')
-  return value
+  try {
+    const raw = uni.getStorageSync(pendingKey(owner))
+    if (!raw) return null
+    const value = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (value && typeof value.requestId === 'string' && /^[a-zA-Z0-9_-]{12,100}$/.test(value.requestId) &&
+        (value.orderId === undefined || (typeof value.orderId === 'string' && value.orderId))) return value
+  } catch { /* 无法验证上一笔请求时保留原记录，防止重复下单。 */ }
+  throw new Error('有一笔购买记录暂时无法读取，请联系客服核对后再购买')
 }
 function savePending(owner: string, value: PendingPurchase) {
   try { uni.setStorageSync(pendingKey(owner), JSON.stringify(value)) } catch {
     throw new Error('无法保存购买记录，请检查本机存储后重试')
   }
 }
-function clearPending(owner: string) { uni.removeStorageSync(pendingKey(owner)) }
-export async function checkMembershipOrder(orderId: string): Promise<MembershipOrder> {
+function clearPending(owner: string, orderId: string) {
+  if (confirmingOrder.value === orderId) stopFollowUp()
+  try {
+    if (readPending(owner)?.orderId === orderId) uni.removeStorageSync(pendingKey(owner))
+  } catch {
+    // 订单已由服务端核实。保留未能清理的记录，下次购买前会再次核对。
+  }
+}
+function stopFollowUp() {
+  if (followUpTimer !== undefined) clearTimeout(followUpTimer)
+  followUpTimer = undefined
+  confirmingOrder.value = ''
+}
+// 微信已受理、云端还在确认时，即使离开月卡页也限次补查。仅服务端可以发放权益。
+function followUpPayment(orderId: string) {
+  stopFollowUp()
+  confirmingOrder.value = orderId
+  const delays = [15000, 45000, 240000]
+  function schedule(index: number) {
+    if (index === delays.length) return stopFollowUp()
+    const timer = setTimeout(async () => {
+      if (followUpTimer !== timer) return
+      try {
+        if (authenticated.value && !purchaseBusy.value) await checkMembershipOrder(orderId, true)
+      } catch { /* 保留本机订单，下次补查或手动刷新。 */ }
+      if (followUpTimer === timer) schedule(index + 1)
+    }, delays[index])
+    followUpTimer = timer
+  }
+  schedule(0)
+}
+export async function checkMembershipOrder(orderId: string, background = false): Promise<MembershipOrder> {
   const owner = currentUser.value?.accountId, attempt = generation
   if (!owner) throw new Error('请先登录')
   const result = await request('membershipOrder', { orderId })
   check(owner, attempt)
-  if (!result.order?.id || !['pending', 'paid', 'closed', 'refunded'].includes(result.order.status))
+  if (result.order?.id !== orderId || !['pending', 'paid', 'closed', 'refunded'].includes(result.order.status))
     throw new Error('订单响应无效，请重试')
-  if (result.membership) adopt(result)
-  const pending = readPending(owner)
-  if (result.order.status !== 'pending' && pending?.orderId === orderId) clearPending(owner)
+  if (background && (confirmingOrder.value !== orderId || purchaseBusy.value)) return result.order
+  adopt(result)
+  // 支付返回前发起的前台状态查询可能晚到，不能覆盖刚确认的权益。
+  refreshTask = null
+  if (result.order.status !== 'pending') clearPending(owner, orderId)
+  if (!purchaseBusy.value) {
+    purchaseNotice.value = result.order.status === 'paid' ? paidNotice() :
+      result.order.status === 'pending' ? '有一笔订单等待支付确认，已付款请勿重复购买' :
+      result.order.status === 'refunded' ? '订单已退款' : '订单已关闭，可重新购买'
+  }
   const index = membershipOrders.value.findIndex(o => o.id === orderId)
   if (index >= 0) membershipOrders.value.splice(index, 1, result.order)
   return result.order
 }
+function paidNotice() {
+  return adFree.value ? '支付已确认，VIP 月卡已开通，有效期内免页内广告' : '支付记录已确认，请查看当前权益有效期'
+}
+async function reloadOrdersAfterCheckout(owner: string, attempt: number) {
+  try { await loadMembershipOrders() } catch {
+    check(owner, attempt)
+    // 列表查询失败不应让已确认的付款看起来失败，避免用户再次下单。
+    purchaseNotice.value += '。购买记录暂时无法刷新，请稍后重试'
+  }
+}
 export async function recoverMembershipPurchase() {
   const owner = currentUser.value?.accountId
   if (!owner || !authenticated.value) return
+  purchaseNotice.value = ''
   const pending = readPending(owner)
-  if (pending?.orderId) {
-    const order = await checkMembershipOrder(pending.orderId)
-    purchaseNotice.value = order.status === 'paid' ? '支付已确认，免广告权益已开通' :
-      order.status === 'pending' ? '有一笔订单等待支付确认，可刷新订单或继续购买' : ''
-  }
+  if (pending?.orderId) await checkMembershipOrder(pending.orderId)
 }
 function loginCode(): Promise<string> {
   return new Promise((resolve, reject) => uni.login({
@@ -211,7 +279,7 @@ export async function purchaseMembership() {
       const oldOrder = await checkMembershipOrder(pending.orderId)
       check(owner, attempt)
       if (oldOrder.status === 'paid') {
-        purchaseNotice.value = '上一笔支付已确认，免广告权益已开通'
+        purchaseNotice.value = '上一笔' + paidNotice()
         return
       }
       if (oldOrder.status === 'pending') {
@@ -223,29 +291,33 @@ export async function purchaseMembership() {
         }))
         check(owner, attempt)
         if (!restart) return
+        stopFollowUp()
       }
       pending = null
     }
+    if (!canPurchase.value) throw new Error(purchaseUnavailableReason.value)
     if (!pending) pending = { requestId: `member_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}` }
     savePending(owner, pending)
     const code = await loginCode()
     check(owner, attempt)
-    const result = await request('membershipCreateOrder', { requestId: pending.requestId, code })
+    const result = await request('membershipCreateOrder', { ...VIP_PLAN, requestId: pending.requestId, code })
     check(owner, attempt)
-    if (typeof result.orderId !== 'string') throw new Error('购买订单无效，请稍后重试')
+    if (typeof result.orderId !== 'string' || !result.orderId) throw new Error('购买订单无效，请稍后重试')
     pending.orderId = result.orderId
     savePending(owner, pending)
     const outcome = result.payData ? await invokePayment(result.payData) : 'submitted'
     check(owner, attempt)
-    purchaseNotice.value = outcome === 'cancelled' ? '已取消支付，可再次点击继续购买' : '正在确认支付结果…'
-    // Only the server's verified order state can show purchase success.
-    for (let retry = 0; retry < (outcome === 'cancelled' ? 1 : 4); retry++) {
+    if (outcome === 'submitted' && result.payData) followUpPayment(result.orderId)
+    purchaseNotice.value = outcome === 'cancelled' ? '已取消支付，可再次点击继续购买' : '支付结果待确认，已付款请勿重复购买'
+    // 末次核对应跨过服务端 5 秒查单间隔，避免四次请求都只读到首笔待确认状态。
+    for (let retry = 0; retry < (outcome === 'cancelled' ? 1 : 5); retry++) {
       if (retry) await new Promise(resolve => setTimeout(resolve, 1500))
       check(owner, attempt)
       const order = await checkMembershipOrder(result.orderId)
+      check(owner, attempt)
       if (order.status === 'paid') {
-        purchaseNotice.value = '支付已确认，免广告权益已开通'
-        await loadMembershipOrders()
+        purchaseNotice.value = paidNotice()
+        await reloadOrdersAfterCheckout(owner, attempt)
         return
       }
       if (order.status !== 'pending') {
@@ -253,9 +325,9 @@ export async function purchaseMembership() {
         return
       }
     }
-    if (outcome === 'cancelled') clearPending(owner)
+    if (outcome === 'cancelled') clearPending(owner, result.orderId)
     else purchaseNotice.value = '支付结果仍在确认，请稍后刷新订单，已付款请勿重复购买'
-    await loadMembershipOrders()
+    await reloadOrdersAfterCheckout(owner, attempt)
   } finally {
     if (attempt === generation) purchaseBusy.value = false
   }
@@ -267,10 +339,10 @@ let initialized = false
 export function initializeMembership() {
   if (initialized || (!MEMBERSHIP_ENABLED && !hasConfiguredAds)) return
   initialized = true
-  // 在登录恢复之前订阅；暂停购买期间也要保护已有免广告权益。
+  // 在登录恢复之前订阅，已有免广告权益不依赖当前能否购买。
   onSessionReady(() => { void Promise.resolve().then(refreshMembership) })
   onForegroundCheck((ready) => {
-    if (!ready) { membershipReady.value = false; return }
+    if (!ready) { refreshTask = null; membershipReady.value = false; return }
     return refreshMembership()
   })
   if (authenticated.value) void refreshMembership()

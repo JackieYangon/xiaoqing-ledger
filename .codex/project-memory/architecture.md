@@ -1,6 +1,6 @@
 # 架构与数据流
 
-核对日期：2026-12-05。以下为**代码已实现**，证据为所列源码，不表示线上部署或真机通过。核心架构最初记录于 2026-10-28；本轮新增用户集合、免广告月卡、订单及支付通知，账单 schema 和账号归属算法不变。
+核对日期为 2026-12-27。以下为**代码已实现**，证据为所列源码，不表示线上部署或真机通过。核心架构最初记录于 2026-10-28。VIP 月卡沿用用户集合、订单及支付通知，账单 schema 和账号归属算法不变。
 
 ## 客户端与入口
 
@@ -32,7 +32,7 @@
 
 ## 配置与生成链
 
-- 应用版本唯一来源为根 package.json.version。src/config/version.ts 用于界面；scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码。2026-12-26 核对 1.6.1 对应数字代码 10601。云函数子包版本是独立元数据。
+- 应用版本唯一来源为根 package.json.version。src/config/version.ts 用于界面，scripts/prepare-local-config.cjs 生成 manifest 版本名称及数字代码。2026-12-27 核对 1.7.0 对应数字代码 10700。云函数子包版本是独立元数据。
 - 配置脚本接受 --mp-mode dev|build 和 --require-cloud。开发/生产命令传入对应模式；不指定模式时保留已知 dist/dev/mp-weixin/ 或 dist/build/mp-weixin/，否则取模板默认值。
 - AppID 优先级为进程 XQ_APP_ID、.env.local 中 XQ_APP_ID、本地项目既有 AppID；显式空值选择游客模式，touristappid 视为无正式 AppID。XQ_CLOUD_ENV 来自进程环境或 .env.local，单有 AppID 不会自动得到云环境。
 - 模板为 src/manifest.template.json 和 project.config.template.json。生成的 src/manifest.json、project.config.json、src/config/cloud.local.ts、cloudfunctions/ledger/local-config.json 均忽略提交。所有输入校验后才写入，内容不变则不重写；普通预览构建允许空部署配置。
@@ -44,10 +44,11 @@
 
 证据：package scripts、.env.example、.gitignore、配置/构建/上传脚本及回归测试。实际测试和发布情况见 status.md，发布步骤见 workflows.md。
 
-## 免广告月卡（2026-12-05）
+## VIP 月卡（2026-12-27）
 
-- **代码已实现**：首页和「我的」共享 MembershipCard，会员页提供990分30天单次购买、订单查询与售后入口。src/services/membership.ts维护个人权益、账号变化隔离、按服务器时间到期刷新及本地待确认购买恢复。
-- **代码已实现**：payment.js负责微信登录码交换、服务端签名、查单和发货确认；membership.js事务处理xq_users权益、xq_orders和xq_requests幂等回执。用户资料公开接口保留字段白名单，不暴露会员或订单。
+- **代码已实现**：小程序首页和「我的」共享 MembershipCard。会员页提供 990 分 30 天单次购买、订单查询与售后入口。src/config/membership.ts 声明界面展示的方案，ledger 校验方案、价格、期限和条款版本，按服务端配置生成订单。src/services/membership.ts 隔离账号，在服务器确认后刷新权益，防止较早的状态查询覆盖支付结果，按服务器时间复核到期并恢复待确认购买。
+- **代码已实现**：支付提交后若短时轮询未确认，客户端在接下来 5 分钟内最多再补查 3 次，确认后刷新所有页面的广告状态，换账号停止补查。本机待核对记录不能发放权益。
+- **代码已实现**：payment.js 负责微信登录码交换、服务端签名、查单和发货确认。membership.js 通过事务处理 xq_users 权益、xq_orders 和 xq_requests 幂等回执。发货通知校验后与查单结果核对，用微信内部单号去重。旧订单曾保存渠道商户单号，退款时查单验证两个编号的对应关系。用户资料公开接口保留字段白名单，不暴露会员或订单。
 - **代码已实现**：独立payment-notify安全模式JSON通知接口校验签名、AES解密及AppID；ledger保留非匿名云调用。ledgerRecurring每5分钟兼顾支付补查与发货确认重试。
 - **配置边界**：后台智能广告不由组件控制。XQ_AD_MODE默认smart，不展示代码广告且禁止月卡购买；关闭全部智能广告后配置managed及广告ID，通过真实设备确认免广告，再启用服务端XQ_VPAY_ENABLED。密钥仅服务端环境变量；具体配置见docs/membership.md。
 
@@ -56,7 +57,7 @@
 
 - **代码已实现，2026-12-05**：会员公共request显式传当前accountId；authenticatedCall负责token与返回账号验证，ledger验证accountId与可信owner一致。测试模拟认证层时保留会员分支这一输入约束，避免把缺字段的请求误判为有效。
 
-## 功能暂停与公告移除（2026-12-26）
+## 启动插屏与公告移除（2026-12-27）
 
-- src/config/features.ts 关闭会员购买和旧启动插屏，ledger handler 在身份验证后拦截新订单。App 在启动恢复登录之前按配置订阅权益校验，页内广告配置不开放购买。
+- src/config/features.ts 开启 VIP 月卡入口，旧启动插屏仍关闭。App 在启动恢复登录之前订阅权益校验。页内免广告由账号权益控制，微信封面广告独立保留。
 - src/App.vue 保留启动认证和前台会话恢复，src/main.ts 不再注入全局页面就绪回调。ledger 不再提供公告查询，也不访问原公告集合。scripts/build-desktop-gateway.cjs 在构建时清理上版生成的 announcements.js，payment-notify 不受影响。
