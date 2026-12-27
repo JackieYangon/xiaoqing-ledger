@@ -56,7 +56,9 @@ Splash ads can stay enabled in the WeChat console. If enabled, change `XQ_AD_SPL
 
 ## Database
 
-Create `xq_users` and `xq_orders` in the existing ledger environment, both **administrator-only read/write**. Keep `xq_books`, `xq_entries` and `xq_requests`. `xq_users` uses the existing accountId as document ID, stores profile/group links and membership, and computes active status against server time. `xq_orders` stores purchases, integer-cent amounts and fulfillment/refund records. Clients cannot directly modify either collection.
+In the existing ledger environment, create `xq_users` and `xq_orders` if missing. Keep `xq_books`, `xq_entries` and `xq_requests`. Set all five collections to **administrator-only read/write**. If the Data Permissions tab says the settings apply only to mini program requests, select **所有用户不可读写** (deny client reads and writes). The console and cloud functions retain access.
+
+`xq_users` uses the existing accountId as document ID, stores profile/group links and membership, and computes active status against server time. `xq_orders` stores purchases, integer-cent amounts and fulfillment/refund records. Clients cannot directly modify either collection.
 
 Existing `xq_books/profile_*` records migrate on access while preserving originals and ledger IDs. Invalid data or a failed write preserves the original. Deploy the updated desktop gateway together with ledger so it uses the same profile store.
 
