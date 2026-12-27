@@ -3,7 +3,7 @@
 <p align="center"><b>Record daily spending. Keep your books in sync.</b><br />A WeChat bookkeeping mini program built with uni-app, Vue 3 and TypeScript.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/releases/v1.0.5.md">v1.0.5 release notes</a></p>
 <p align="center">
-  <a href="#v170"><img src="https://img.shields.io/badge/version-1.7.0-237859?style=flat-square" alt="Version 1.7.0" /></a>
+  <a href="#v171"><img src="https://img.shields.io/badge/version-1.7.1-237859?style=flat-square" alt="Version 1.7.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
   <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/"><img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?style=flat-square&amp;logo=wechat&amp;logoColor=white" alt="WeChat" /></a>
   <a href="https://uniapp.dcloud.net.cn/"><img src="https://img.shields.io/badge/framework-uni--app-2B9939?style=flat-square" alt="uni-app" /></a>
@@ -11,7 +11,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
 </p>
 <p align="center"><a href="#screenshots">Screenshots</a> · <a href="#demo">Live demo GIF</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#deploying-cloud-development">Cloud deployment</a></p>
-<p align="center">Version 1.7.0 · VIP monthly pass · Monthly budgets · Group administrators</p>
+<p align="center">Version 1.7.1 · VIP monthly pass · Monthly budgets · Group administrators</p>
 
 <a name="screenshots"></a>
 <h2 align="center">A look inside</h2>
@@ -44,6 +44,11 @@ The interface is in Simplified Chinese; this README provides English setup and u
 ---
 
 **Latest Windows download: 1.0.5.** [Download the Windows x64 installer, quickstart and SHA-256 checksums](https://github.com/JackieYangon/xiaoqing-ledger/releases/tag/v1.0.5), or read the [release notes](docs/releases/v1.0.5.md). The installer is unsigned. Access to the trial mini program requires trial membership.
+
+<a name="v171"></a>
+## 1.7.1
+
+- Fixes a startup failure that can affect Node.js 16 cloud functions after dependency installation. Redeploy each function you use (`ledger`, `payment-notify` and `desktop-gateway`) with cloud dependency installation enabled. Keep existing environment variables and triggers.
 
 <a name="v170"></a>
 ## 1.7.0

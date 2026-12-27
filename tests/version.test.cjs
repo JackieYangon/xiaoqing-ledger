@@ -3,6 +3,13 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const ts = require('typescript')
 
+// 云端独立安装每个函数。旧 npm 依赖顶层版本去重，新 npm 用 overrides 限制 xml2js 的间接依赖。
+for (const name of ['ledger', 'desktop-gateway', 'payment-notify']) {
+  const pkg = JSON.parse(fs.readFileSync(`cloudfunctions/${name}/package.json`, 'utf8'))
+  assert.match(pkg.dependencies.sax || '', /^1\.\d+\.\d+$/, name + ' must pin a Node.js 16 compatible sax release')
+  assert.equal(pkg.overrides?.sax, pkg.dependencies.sax, name + ' must also constrain transitive sax')
+}
+
 const prepare = fs.readFileSync('scripts/prepare-local-config.cjs', 'utf8')
 const projectTemplate = JSON.parse(fs.readFileSync('project.config.template.json', 'utf8'))
 const manifestTemplate = JSON.parse(fs.readFileSync('src/manifest.template.json', 'utf8'))

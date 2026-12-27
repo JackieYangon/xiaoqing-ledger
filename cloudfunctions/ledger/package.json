@@ -4,6 +4,8 @@
   "private": true,
   "main": "index.js",
   "dependencies": {
+    "sax": "1.8.1",
     "wx-server-sdk": "4.0.2"
-  }
+  },
+  "overrides": { "sax": "1.8.1" }
 }

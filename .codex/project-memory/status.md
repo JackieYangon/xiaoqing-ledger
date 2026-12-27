@@ -1,5 +1,12 @@
 # 当前状态与迁移记录
 
+## 云函数启动异常（2026-12-27）
+
+- **用户反馈**：更新云函数后，小程序调用报 `-504002 / 145 code exit unexpected`。用户确认 ledger 使用 Node.js 16，提供的 Report 行显示耗时 0 ms，未包含首条服务端异常。此前的「已部署」状态不能证明函数可启动。当前开发工具 CLI 未取得云端运行参数。
+- **本机复现与修复**：在隔离目录用 Node.js 16.13.0 和 npm 8.19.4 按原清单安装，wx-server-sdk 4.0.2 经 @cloudbase/node-sdk 3.17.2、xml2js 0.6.2 引入 sax 2.0.1。仅加载 SDK 即报 `WritableStream is not defined`，与[腾讯云 12 月 18 日公告](https://docs.cloudbase.net/changelog/announcement/sax-2-nodejs16-function-deploy-issue)一致。1.7.1 在三个独立函数中将 sax 固定为 1.8.1，更新 ledger 锁文件及 tests/version.test.cjs。未改变账单或支付逻辑。
+- **验证范围**：三个函数分别安装真实依赖，Node.js 16.13.0 和 24.22.1 均可加载 index.main。ledger 锁文件校验、16 个测试入口、类型检查、H5、小程序及三个云函数构建通过，原本机部署配置保持不变。尚未验证远端实际依赖和异常栈，未代为部署。
+- **下一步**：先将 ledger 用「上传并部署：云端安装依赖」完整更新，验证登录与定期记账页面恢复，再同样更新 payment-notify 和 desktop-gateway。保留集合、触发器及变量，排障期间保持购买关闭。若仍报错，查看 ledger 同次调用中 Report 之前的首条异常。
+
 ## VIP 月卡与页内免广告（2026-12-27）
 
 - **用户确认**：月卡商品已在微信上架，9.90 元单次购买 30 天，不自动扣费，续购累加。保留微信封面广告，VIP 只免除小程序页内广告。该决定取代此前暂停购买和恢复前关闭封面的安排。
